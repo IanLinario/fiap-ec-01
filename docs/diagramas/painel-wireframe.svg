@@ -9,7 +9,7 @@
 
   <!-- Filtros -->
   <rect x="16" y="40" width="928" height="40" fill="none" stroke="#555555"/>
-  <text x="30" y="65" fill="#000000">Filtros:  Rodovia [todas v]    Tipo [todos v]    Criticidade [todas v]    Periodo [30 dias v]    [Limpar]</text>
+  <text x="30" y="65" fill="#000000">Filtros:  Rodovia [todas v]    Tipo [todos v]    Criticidade [todas v]    Período [30 dias v]    [Limpar]</text>
 
   <!-- Painel 1: mapa -->
   <rect x="16" y="92" width="440" height="284" fill="none" stroke="#555555"/>
@@ -38,7 +38,7 @@
   <text x="596" y="136" font-weight="bold" fill="#000000">H</text>
   <text x="640" y="136" font-weight="bold" fill="#000000">Classe</text>
   <text x="720" y="136" font-weight="bold" fill="#000000">R</text>
-  <text x="790" y="136" font-weight="bold" fill="#000000">Acao sugerida</text>
+  <text x="790" y="136" font-weight="bold" fill="#000000">Ação sugerida</text>
   <line x1="482" y1="144" x2="934" y2="144" stroke="#999999"/>
   <text x="490" y="168" fill="#000000">1</text>
   <text x="530" y="168" fill="#000000">CB-04</text>
@@ -70,11 +70,11 @@
   <text x="640" y="304" fill="#000000">Normal</text>
   <text x="720" y="304" fill="#000000">10,8</text>
   <text x="790" y="304" fill="#000000">Monitorar</text>
-  <text x="482" y="356" fill="#000000">R = (100 - H) x K. Casos de exemplo do README, secao (c).</text>
+  <text x="482" y="356" fill="#000000">R = (100 - H) x K. Casos de exemplo do README, seções 3.5 e 4.2.</text>
 
   <!-- Painel 3: tendencia -->
   <rect x="16" y="388" width="300" height="200" fill="none" stroke="#555555"/>
-  <text x="26" y="408" font-weight="bold" fill="#000000">3. Tendencia de H (90 dias, exemplo)</text>
+  <text x="26" y="408" font-weight="bold" fill="#000000">3. Tendência de H (90 dias, exemplo)</text>
   <line x1="50" y1="440" x2="50" y2="540" stroke="#000000"/>
   <line x1="50" y1="540" x2="300" y2="540" stroke="#000000"/>
   <text x="30" y="444" fill="#000000">100</text>
@@ -113,10 +113,10 @@
   <text x="654" y="452" fill="#000000">S_D 0,30 | S_A 0,30 | S_C 0,50 | S_P 0,61</text>
   <text x="654" y="474" fill="#000000">Alarmes 30 dias: A = 21 (ponderado)</text>
   <text x="654" y="496" fill="#000000">Corretivas 90 dias: C = 2</text>
-  <text x="654" y="518" fill="#000000">Ultimos alarmes: [lista do historico]</text>
+  <text x="654" y="518" fill="#000000">Últimos alarmes: [lista do histórico]</text>
   <text x="654" y="540" fill="#000000">OS abertas: [lista da ordem de manutenção]</text>
-  <text x="654" y="570" fill="#000000">Acao: Priorizar atendimento (R = 122,6, maior ou igual a 120)</text>
+  <text x="654" y="570" fill="#000000">Ação: Priorizar atendimento (R = 122,6, maior ou igual a 120)</text>
 
   <!-- Rodape -->
-  <text x="16" y="610" fill="#333333">Wireframe de proposta. Todos os valores sao simulados. Filtros e graficos definidos no README, secao 5.</text>
+  <text x="16" y="610" fill="#333333">Wireframe de proposta. Todos os valores são simulados. Filtros e gráficos definidos no README, seção 5.</text>
 </svg>

@@ -39,13 +39,13 @@ A pergunta central do Challenge é:
 
 O objetivo do CMA é reunir as informações técnicas, identificar anomalias, calcular indicadores de saúde dos equipamentos e recomendar prioridades de manutenção conforme o risco e o impacto operacional.
 
-Esta Sprint é de pesquisa e documentação, sem código obrigatório. Os valores usados nos exemplos são simulados e estão identificados como tal no restante do documento.
+Esta Sprint é de pesquisa e documentação, sem código obrigatório. O enunciado do desafio é a fonte [21]. Os valores usados nos exemplos são simulados e estão identificados como tal no restante do documento.
 
 ## 2. Frente 1: análise dos equipamentos
 
 ### 2.1 Visão geral dos equipamentos
 
-Uma rodovia depende de equipamentos eletrônicos instalados ao longo do trecho para operar com segurança. Alguns informam o usuário, como os painéis de mensagem; outros observam a operação, como câmeras, detectores de tráfego e estações meteorológicas; e os dispositivos de emergência permitem o pedido de socorro. Quando um equipamento para, a central perde a capacidade de observar ou informar aquele ponto. Em locais sensíveis, como serras e túneis, essa perda afeta diretamente a segurança. Por isso, a disponibilidade desses ativos faz parte da continuidade do serviço, conforme os conceitos de confiabilidade e manutenção [2][3].
+Uma rodovia depende de equipamentos eletrônicos instalados ao longo do trecho para operar com segurança. Alguns informam o usuário, como os painéis de mensagem; outros observam a operação, como câmeras, detectores de tráfego e estações meteorológicas; e os dispositivos de emergência permitem o pedido de socorro. Quando um equipamento para, a central perde a capacidade de observar ou informar aquele ponto. Em locais sensíveis, como serras e túneis, essa perda afeta diretamente a segurança. Por isso, a disponibilidade desses ativos faz parte da continuidade do serviço, conforme os conceitos de confiabilidade e manutenção [4][12].
 
 ### 2.2 Opção A — análise de equipamentos rodoviários
 
@@ -172,8 +172,9 @@ Cada ativo tem um cadastro com os atributos abaixo. Ele muda pouco: é o que ide
 | fabricante/modelo | Identificação do equipamento | [FABRICANTE] / [MODELO] |
 | data de instalação | Início da vida do ativo | 15/03/2019 |
 | criticidade (K) | Escala 1, 1,5 ou 2 (ver 4.2) | 2 |
+| função de segurança | Se o ativo cumpre função de segurança direta e qual (usado na regra E1) | Não |
 | intervalo de preventiva (I) | Dias entre preventivas recomendadas | 180 |
-| estado operacional | Em operação, degradado ou fora de operação | Em operação |
+| estado operacional | Em operação, degradado ou fora de operação; único atributo atualizado por evento | Em operação |
 
 ### 3.2 Histórico
 
@@ -242,7 +243,7 @@ A classificação usa o H já arredondado a uma casa. Assim, um índice de 69,96
 
 | Var. | Significado | Subíndice (0 a 1) | Peso |
 |---|---|---|---|
-| D | Disponibilidade operacional em 30 dias (%) | `S_D = clamp((D − 90) / 10, 0, 1)` (90% ou menos vale 0; 100% vale 1) | 0,35 |
+| D | Disponibilidade em 30 dias (%): D = (720 − horas fora de operação) / 720 × 100 | `S_D = clamp((D − 90) / 10, 0, 1)` (90% ou menos vale 0; 100% vale 1) | 0,35 |
 | A | Alarmes ponderados em 30 dias: crítico = 3, maior = 2, menor = 1 | `S_A = max(0, 1 − A / 30)` | 0,30 |
 | C | Manutenções corretivas em 90 dias | `S_C = max(0, 1 − C / 4)` | 0,20 |
 | P | Dias desde a última preventiva, com intervalo recomendado I | `S_P = 1` se P ≤ I; senão `max(0, 1 − (P − I) / I)` | 0,15 |
@@ -289,6 +290,7 @@ Os ativos CB-04 e SCA-05, usados na priorização (seção 4.2), têm dados simu
 - A janela fixa de 30 dias pode esconder uma degradação lenta ou reagir demais a um pico de alarmes.
 - O modelo é linear por partes e trata todos os alarmes de mesma severidade como iguais, mesmo que a origem seja diferente.
 - A escala de criticidade K não entra no índice de saúde; ela entra depois, na priorização (seção 4.2).
+- Não há subíndice de condição medida por tipo (taxa de quadros, brilho dos módulos, divergência entre detectores vizinhos, valor repetido). Um ativo que degrada sem alarme só aparece por D, pela regra E2 ou na inspeção. Esse subíndice fica para a Sprint 02.
 
 ## 4. Frente 3: arquitetura e decisão
 
@@ -296,7 +298,7 @@ A Frente 3 escolhe a Opção A (regras de diagnóstico e priorização) e a Opç
 
 ### 4.1 Arquitetura do CMA (Opção C da Frente 3)
 
-O CMA é organizado em seis camadas. Cada uma tem uma responsabilidade própria, recebe dados da camada anterior e entrega dados para a seguinte. Essa separação é inspirada nos blocos funcionais da ISO 13374 [6]–[9] (aquisição, processamento de dados, detecção de estado, avaliação de saúde e geração de recomendações). A visão de gestão de ativos, em que cada equipamento é tratado como um bem que precisa render valor ao longo do ciclo de vida, segue a ISO 55000 [5].
+O CMA é organizado em seis camadas. Cada uma tem uma responsabilidade própria, recebe dados da camada anterior e entrega dados para a seguinte. Essa separação é inspirada nos blocos funcionais da ISO 13374 [6]–[9] (aquisição, manipulação de dados, detecção de estado, avaliação de saúde, prognóstico e geração de recomendações). O prognóstico fica fora das camadas nesta Sprint e entra pela regressão da seção 6. A visão de gestão de ativos, em que cada equipamento é tratado como um bem que precisa render valor ao longo do ciclo de vida, segue a ISO 55000 [5].
 
 ![Arquitetura do CMA em seis camadas](docs/diagramas/arquitetura-cma.svg)
 
@@ -322,6 +324,8 @@ O fluxo tem cinco etapas, que correspondem às camadas da seguinte forma:
 5. **Recomendar** (camada 5, segunda parte, e camada 6): o índice H é cruzado com a criticidade K, o risco R é calculado e a ação é definida pelas faixas de R. A recomendação é exibida no painel com o índice, a regra e a data, para que o gestor possa decidir.
 
 A camada 6 não altera nenhum cálculo. Ela só apresenta o que as camadas anteriores produziram, o que facilita a auditoria.
+
+O diagrama mostra o fluxo principal. Ele não desenha dois atalhos: a camada 5 lê a criticidade K do cadastro (camada 3), e a camada 6 também exibe H e os subíndices da camada 4.
 
 #### Decisões de projeto
 
@@ -377,7 +381,7 @@ A degradação (100 − H) é a aproximação de risco usada aqui: o índice med
 
 As exceções sobrepõem a fórmula (proposta da equipe):
 
-- **E1 — função de segurança direta fora de operação.** Callbox, ou PMV em trecho de serra ou com neblina recorrente, com status "fora de operação": ação **Priorizar atendimento**, independentemente de H e R.
+- **E1 — ativo fora de operação.** Com estado "fora de operação", um ativo com função de segurança direta (Callbox; PMV em serra ou com neblina recorrente; qualquer ativo com K = 2) vai para **Priorizar atendimento**; os demais vão no mínimo para **Programar manutenção**, independentemente de H e R. Sem essa regra, um ativo parado sem alarmes e com preventiva em dia (D = 0%, A = 0, C = 0) teria H = 65, em Atenção.
 - **E2 — queda rápida do índice.** Se H cai 20 pontos ou mais em 7 dias, a ação mínima é **Inspecionar**, mesmo com classe Normal. A janela curta existe porque o índice usa 30 dias e suaviza quedas súbitas.
 
 A matriz abaixo resume a combinação condição × criticidade → ação:
@@ -436,7 +440,7 @@ Na Sprint 02, esses campos serão a tabela de recomendações do banco de dados 
 
 ## 5. Painel operacional
 
-O painel é a tela que o gestor usa para saber quais ativos precisam de atenção e por quê. A proposta tem seis visualizações, mostradas no esboço abaixo. Todos os valores do esboço são **simulados** e vêm dos casos da seção 3.5 e da seção 4.2.
+O painel é a tela que o gestor usa para saber quais ativos precisam de atenção e por quê. A proposta tem cinco visualizações e uma barra de filtros, mostradas no esboço abaixo. Todos os valores do esboço são **simulados** e vêm dos casos da seção 3.5 e da seção 4.2.
 
 ![Wireframe do painel operacional](docs/diagramas/painel-wireframe.svg)
 
@@ -486,7 +490,7 @@ A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem 
 | 2 | Modelo de dados e carga | Tabelas do cadastro, do histórico de alarmes e das ordens, com carga a partir do gerador | 1 |
 | 3 | Cálculo do índice | Função que calcula S_D, S_A, S_C, S_P e H (0 a 100) para um ativo e uma data | 2 |
 | 4 | Regras de priorização e fila | Classe, risco R, ação e fila ordenada, com as exceções E1 e E2 e registro da regra disparada | 3 |
-| 5 | Painel | Tela com as seis visualizações da seção 5 e os filtros | 4 |
+| 5 | Painel | Tela com as cinco visualizações e os filtros da seção 5 | 4 |
 | 6 | Testes | Testes automatizados com os cinco casos deste README como referência: CFTV-01, PMV-02, SAT-03, CB-04 e SCA-05 | 3 e 4 |
 
 **Tecnologias e justificativa.**
@@ -519,7 +523,7 @@ A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem 
 | Faixas de classe | Normal 70 a 100; Atenção 40 a 69,9; Crítico 0 a 39,9 | Os limiares 70 e 40 são propostas da equipe, pontos de partida a calibrar na Sprint 02 | Faixas iguais de 33 pontos: mais simples, mas sem base para escolher os cortes e sem separar a fronteira entre Atenção e Crítico |
 | Criticidade K | 1, 1,5 ou 2 | Escala curta, fácil de preencher por quem opera | Escala de 1 a 10: mais precisa, mas sem base para preencher com segurança |
 | Ação por risco R | Faixas de 30, 70 e 120 | Mantém a ação previsível e fácil de explicar | Ação só pela classe: ignora criticidade, o que contraria o enunciado |
-| Exceções E1 e E2 | Equipamento de segurança fora de operação; queda de 20 pontos em 7 dias | Cobrem casos em que a fórmula sozinha erra | Sem exceções: deixaria uma callbox parada com risco baixo |
+| Exceções E1 e E2 | Ativo fora de operação (Priorizar se tiver função de segurança ou K = 2; senão Programar); queda de 20 pontos em 7 dias | Cobrem casos em que a fórmula sozinha erra | Sem exceções: deixaria uma callbox parada com risco baixo e um ativo parado em Inspecionar |
 
 ### 8.2 Limitações
 
@@ -536,40 +540,37 @@ A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem 
 - Quais trechos têm rota alternativa, para definir a criticidade K de forma objetiva.
 - Se o histórico de ordens de manutenção está disponível e com qualidade suficiente para a regressão.
 
+### 8.4 Uso de IA neste trabalho
+
+Ferramentas de IA apoiaram a organização do texto, a revisão da redação e a conferência das contas. Os pesos, as faixas, a escala K, as regras E1 e E2 e a arquitetura foram decididos pelo integrante, que refez os cálculos à mão e conferiu as fontes da seção 9.
+
 ## 9. Referências
 
-As referências seguem o formato ABNT simplificado e estão numeradas, e as citações no texto usam esses mesmos números. Só entram fontes confirmadas pela equipe. Os itens com ressalva estão indicados entre colchetes ao final.
-
-
+As referências seguem o formato ABNT simplificado e estão numeradas, e as citações no texto usam esses mesmos números. Só entram fontes confirmadas pela equipe. 
 
 1. FEDERAL HIGHWAY ADMINISTRATION. *Traffic Detector Handbook: Third Edition, Volume I*. Publicação FHWA-HRT-06-108. Washington, DC: FHWA, 2006. Disponível em: https://www.fhwa.dot.gov/publications/research/operations/its/06108/. Acesso em: 02 dez. 2026.
 
-2. FEDERAL HIGHWAY ADMINISTRATION. *Manual on Uniform Traffic Control Devices for Streets and Highways* (MUTCD). 11. ed. Washington, DC: FHWA, 2023. Parte 2, Capítulo 2L (Changeable Message Signs). Disponível em: https://mutcd.fhwa.dot.gov/kno_11th_Edition.htm. Acesso em: 02 dez. 2026..
+2. FEDERAL HIGHWAY ADMINISTRATION. *Manual on Uniform Traffic Control Devices for Streets and Highways* (MUTCD). 11. ed. Washington, DC: FHWA, 2023. Parte 2, Capítulo 2L (Changeable Message Signs). Disponível em: https://mutcd.fhwa.dot.gov/kno_11th_Edition.htm. Acesso em: 02 dez. 2026.
 
-3. WORLD METEOROLOGICAL ORGANIZATION. *Guide to Instruments and Methods of Observation* (WMO-No. 8). Genebra: WMO, 2023. Edição provisória..
+3. WORLD METEOROLOGICAL ORGANIZATION. *Guide to Instruments and Methods of Observation* (WMO-No. 8). Genebra: WMO, 2023. Edição provisória.
 
-
-4. ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. *ABNT NBR 5462*: Confiabilidade e mantenabilidade: terminologia. Rio de Janeiro: ABNT, 1994..
-
+4. ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. *ABNT NBR 5462*: Confiabilidade e mantenabilidade: terminologia. Rio de Janeiro: ABNT, 1994.
 
 5. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 55000*: Asset management: vocabulary, overview and principles. 2. ed. Genebra: ISO, 2024. Disponível em: https://committee.iso.org/sites/tc251/home/projects/published/iso-55000.html. Acesso em: 02 dez. 2026.
 
+6. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-1*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 1: general guidelines. Genebra: ISO, 2003.
 
-6. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-1*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 1: general guidelines. Genebra: ISO, 2003..
+7. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-2*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 2: data processing. Genebra: ISO, 2007.
 
-7. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-2*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 2: data processing. Genebra: ISO, 2007..
+8. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-3*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 3: communication. Genebra: ISO, 2012.
 
-8. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-3*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 3: communication. Genebra: ISO, 2012..
+9. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-4*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 4: presentation. Genebra: ISO, 2015.
 
-9. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-4*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 4: presentation. Genebra: ISO, 2015..
-
-10. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 14224*: collection and exchange of reliability and maintenance data for equipment. 3. ed. Genebra: ISO, 2016..
+10. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 14224*: collection and exchange of reliability and maintenance data for equipment. 3. ed. Genebra: ISO, 2016.
 
 11. MOBLEY, R. Keith. *An Introduction to Predictive Maintenance*. 2. ed. Amsterdam; Nova York: Butterworth-Heinemann, 2002.
 
-12. KARDEC, Alan; NASCIF, Júlio. *Manutenção: função estratégica*. Rio de Janeiro: Qualitymark, 1998..
-
-
+12. KARDEC, Alan; NASCIF, Júlio. *Manutenção: função estratégica*. Rio de Janeiro: Qualitymark, 1998.
 
 13. CORMEN, Thomas H. et al. *Introduction to Algorithms*. 4. ed. Cambridge: MIT Press, 2022.
 
@@ -586,3 +587,5 @@ As referências seguem o formato ABNT simplificado e estão numeradas, e as cita
 19. PLOTLY. *Plotly Python: getting started*. Disponível em: https://plotly.com/python/getting-started/. Acesso em: 02 dez. 2026.
 
 20. FOLIUM. *Folium documentation*. Disponível em: https://python-visualization.github.io/folium/latest/. Acesso em: 02 dez. 2026.
+
+21. FIAP. *Enterprise Challenge 2026 – Motiva: Sprint 1* (enunciado da atividade). FIAP ON, 2026. Material do curso, copiado do portal em 17 nov. 2026.
