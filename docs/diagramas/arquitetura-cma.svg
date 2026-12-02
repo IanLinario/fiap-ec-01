@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900" font-family="sans-serif">
+  <defs>
+    <marker id="seta" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="900" fill="#ffffff"/>
+  <text x="450" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#111111">CMA: arquitetura em seis camadas</text>
+  <text x="450" y="60" text-anchor="middle" font-size="13" fill="#444444">Fluxo de informação de cima para baixo (valores e nomes são propostas da equipe)</text>
+
+  <!-- Camada 1 -->
+  <rect x="150" y="80" width="600" height="90" rx="8" fill="#eef4fb" stroke="#2b5c8a" stroke-width="2"/>
+  <text x="170" y="108" font-size="16" font-weight="bold" fill="#111111">1. Aquisição</text>
+  <text x="170" y="130" font-size="13" fill="#222222">SNMP e APIs dos equipamentos, logs, planilhas legadas e ordens de serviço.</text>
+  <text x="170" y="150" font-size="13" fill="#222222">Coleta sem alterar o conteúdo original.</text>
+
+  <line x1="450" y1="170" x2="450" y2="210" stroke="#333333" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="466" y="194" font-size="13" font-weight="bold" fill="#333333">receber</text>
+
+  <!-- Camada 2 -->
+  <rect x="150" y="210" width="600" height="90" rx="8" fill="#eef4fb" stroke="#2b5c8a" stroke-width="2"/>
+  <text x="170" y="238" font-size="16" font-weight="bold" fill="#111111">2. Ingestão e padronização</text>
+  <text x="170" y="260" font-size="13" fill="#222222">Converte cada fonte para um formato único de registro, valida campos</text>
+  <text x="170" y="280" font-size="13" fill="#222222">obrigatórios e guarda a origem de cada dado.</text>
+
+  <line x1="450" y1="300" x2="450" y2="340" stroke="#333333" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="466" y="324" font-size="13" font-weight="bold" fill="#333333">organizar</text>
+
+  <!-- Camada 3 -->
+  <rect x="150" y="340" width="600" height="90" rx="8" fill="#eef4fb" stroke="#2b5c8a" stroke-width="2"/>
+  <text x="170" y="368" font-size="16" font-weight="bold" fill="#111111">3. Armazenamento</text>
+  <text x="170" y="390" font-size="13" fill="#222222">Cadastro dos ativos, séries temporais de alarmes e condição,</text>
+  <text x="170" y="410" font-size="13" fill="#222222">histórico de manutenção e inspeções.</text>
+
+  <line x1="450" y1="430" x2="450" y2="470" stroke="#333333" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="466" y="454" font-size="13" font-weight="bold" fill="#333333">processar</text>
+
+  <!-- Camada 4 -->
+  <rect x="150" y="470" width="600" height="90" rx="8" fill="#eef4fb" stroke="#2b5c8a" stroke-width="2"/>
+  <text x="170" y="498" font-size="16" font-weight="bold" fill="#111111">4. Processamento</text>
+  <text x="170" y="520" font-size="13" fill="#222222">Calcula subíndices (disponibilidade, alarmes, corretivas, preventiva)</text>
+  <text x="170" y="540" font-size="13" fill="#222222">e o índice de saúde H, na escala de 0 a 100.</text>
+
+  <line x1="450" y1="560" x2="450" y2="600" stroke="#333333" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="466" y="584" font-size="13" font-weight="bold" fill="#333333">diagnosticar</text>
+
+  <!-- Camada 5 -->
+  <rect x="150" y="600" width="600" height="90" rx="8" fill="#eef4fb" stroke="#2b5c8a" stroke-width="2"/>
+  <text x="170" y="628" font-size="16" font-weight="bold" fill="#111111">5. Decisão</text>
+  <text x="170" y="650" font-size="13" fill="#222222">Classifica o ativo em normal, atenção ou crítico; cruza condição com</text>
+  <text x="170" y="670" font-size="13" fill="#222222">criticidade, aplica as regras de exceção e monta a fila de prioridades.</text>
+
+  <line x1="450" y1="690" x2="450" y2="730" stroke="#333333" stroke-width="2" marker-end="url(#seta)"/>
+  <text x="466" y="714" font-size="13" font-weight="bold" fill="#333333">recomendar</text>
+
+  <!-- Camada 6 -->
+  <rect x="150" y="730" width="600" height="90" rx="8" fill="#eef4fb" stroke="#2b5c8a" stroke-width="2"/>
+  <text x="170" y="758" font-size="16" font-weight="bold" fill="#111111">6. Apresentação</text>
+  <text x="170" y="780" font-size="13" fill="#222222">Painel para gestores, mapa dos ativos, alertas e relatórios. Cada</text>
+  <text x="170" y="800" font-size="13" fill="#222222">recomendação mostra o índice, a regra disparada e a data.</text>
+
+  <text x="450" y="856" text-anchor="middle" font-size="13" fill="#444444">Rótulos nas setas: receber, organizar, processar, diagnosticar, recomendar.</text>
+  <text x="450" y="876" text-anchor="middle" font-size="13" fill="#444444">A camada 5 também grava a trilha de auditoria de cada decisão.</text>
+</svg>

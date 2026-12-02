@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 730" width="900" height="730" font-family="sans-serif">
+  <rect x="0" y="0" width="900" height="730" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#111111">Matriz de priorização: condição × criticidade</text>
+  <text x="450" y="58" text-anchor="middle" font-size="13" fill="#444444">Ação definida por R = (100 − H) × K. Os cinco casos da seção (c) estão marcados.</text>
+
+  <text x="422" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#111111">Criticidade operacional K</text>
+  <text x="318" y="104" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">K = 1 (baixa)</text>
+  <text x="522" y="104" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">K = 1,5 (média)</text>
+  <text x="726" y="104" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">K = 2 (alta)</text>
+
+  <text x="30" y="96" font-size="14" font-weight="bold" fill="#111111">Condição (H)</text>
+
+  <!-- Linha Normal -->
+  <text x="30" y="180" font-size="16" font-weight="bold" fill="#111111">Normal</text>
+  <text x="30" y="200" font-size="13" fill="#222222">H 70 a 100</text>
+
+  <!-- Linha Atenção -->
+  <text x="30" y="336" font-size="16" font-weight="bold" fill="#111111">Atenção</text>
+  <text x="30" y="356" font-size="13" fill="#222222">H 40 a 69,9</text>
+
+  <!-- Linha Crítico -->
+  <text x="30" y="492" font-size="16" font-weight="bold" fill="#111111">Crítico</text>
+  <text x="30" y="512" font-size="13" fill="#222222">H 0 a 39,9</text>
+
+  <!-- Normal x K=1 -->
+  <rect x="220" y="110" width="196" height="150" rx="6" fill="#d6f0df" stroke="#555555" stroke-width="1"/>
+  <text x="232" y="140" font-size="15" font-weight="bold" fill="#111111">Monitorar</text>
+  <text x="232" y="162" font-size="13" fill="#222222">R &lt; 30</text>
+
+  <!-- Normal x K=1,5 -->
+  <rect x="424" y="110" width="196" height="150" rx="6" fill="#fff1b8" stroke="#555555" stroke-width="1"/>
+  <text x="436" y="140" font-size="15" font-weight="bold" fill="#111111">Monitorar ou Inspecionar</text>
+  <text x="436" y="162" font-size="13" fill="#222222">Monitorar: R &lt; 30</text>
+  <text x="436" y="180" font-size="13" fill="#222222">Inspecionar: R 30 a 45</text>
+  <rect x="436" y="212" width="170" height="22" rx="11" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+  <text x="446" y="227" font-size="13" fill="#111111">SCA-05 · H 79,0</text>
+
+  <!-- Normal x K=2 -->
+  <rect x="628" y="110" width="196" height="150" rx="6" fill="#fff1b8" stroke="#555555" stroke-width="1"/>
+  <text x="640" y="140" font-size="15" font-weight="bold" fill="#111111">Monitorar ou Inspecionar</text>
+  <text x="640" y="162" font-size="13" fill="#222222">Monitorar: R &lt; 30</text>
+  <text x="640" y="180" font-size="13" fill="#222222">Inspecionar: R 30 a 60</text>
+  <rect x="640" y="212" width="160" height="22" rx="11" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+  <text x="650" y="227" font-size="13" fill="#111111">CFTV-01 · H 94,6</text>
+
+  <!-- Atenção x K=1 -->
+  <rect x="220" y="266" width="196" height="150" rx="6" fill="#fff1b8" stroke="#555555" stroke-width="1"/>
+  <text x="232" y="296" font-size="15" font-weight="bold" fill="#111111">Inspecionar</text>
+  <text x="232" y="318" font-size="13" fill="#222222">R 30 a 60</text>
+
+  <!-- Atenção x K=1,5 -->
+  <rect x="424" y="266" width="196" height="150" rx="6" fill="#ffd6a3" stroke="#555555" stroke-width="1"/>
+  <text x="436" y="296" font-size="15" font-weight="bold" fill="#111111">Inspecionar ou Programar</text>
+  <text x="436" y="318" font-size="13" fill="#222222">Inspecionar: R 45 a 70</text>
+  <text x="436" y="336" font-size="13" fill="#222222">Programar: R 70 a 90</text>
+  <rect x="436" y="368" width="170" height="22" rx="11" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+  <text x="446" y="383" font-size="13" fill="#111111">PMV-02 · H 55,5</text>
+
+  <!-- Atenção x K=2 -->
+  <rect x="628" y="266" width="196" height="150" rx="6" fill="#ffd6a3" stroke="#555555" stroke-width="1"/>
+  <text x="640" y="296" font-size="15" font-weight="bold" fill="#111111">Inspecionar ou Programar</text>
+  <text x="640" y="318" font-size="13" fill="#222222">Inspecionar: R 60 a 70</text>
+  <text x="640" y="336" font-size="13" fill="#222222">Programar: R 70 a 120</text>
+
+  <!-- Crítico x K=1 -->
+  <rect x="220" y="422" width="196" height="150" rx="6" fill="#ffd6a3" stroke="#555555" stroke-width="1"/>
+  <text x="232" y="452" font-size="15" font-weight="bold" fill="#111111">Inspecionar ou Programar</text>
+  <text x="232" y="474" font-size="13" fill="#222222">Inspecionar: R 60 a 70</text>
+  <text x="232" y="492" font-size="13" fill="#222222">Programar: R 70 a 100</text>
+  <rect x="232" y="524" width="160" height="22" rx="11" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+  <text x="242" y="539" font-size="13" fill="#111111">SAT-03 · H 17,0</text>
+
+  <!-- Crítico x K=1,5 -->
+  <rect x="424" y="422" width="196" height="150" rx="6" fill="#f4b4b4" stroke="#555555" stroke-width="1"/>
+  <text x="436" y="452" font-size="15" font-weight="bold" fill="#111111">Programar ou Priorizar</text>
+  <text x="436" y="474" font-size="13" fill="#222222">Programar: R 90 a 120</text>
+  <text x="436" y="492" font-size="13" fill="#222222">Priorizar: R &gt;= 120</text>
+
+  <!-- Crítico x K=2 -->
+  <rect x="628" y="422" width="196" height="150" rx="6" fill="#f4b4b4" stroke="#555555" stroke-width="1"/>
+  <text x="640" y="452" font-size="15" font-weight="bold" fill="#111111">Priorizar atendimento</text>
+  <text x="640" y="474" font-size="13" fill="#222222">R 120 a 200</text>
+  <rect x="640" y="524" width="160" height="22" rx="11" fill="#ffffff" stroke="#333333" stroke-width="1"/>
+  <text x="650" y="539" font-size="13" fill="#111111">CB-04 · H 38,7</text>
+
+  <text x="30" y="604" font-size="13" fill="#222222">Faixas de R: menor que 30 monitorar; 30 a 70 inspecionar; 70 a 120 programar; 120 ou mais priorizar.</text>
+  <text x="30" y="624" font-size="13" fill="#222222">Na borda de uma faixa vale a ação mais severa. Cor da célula = ação mais severa dentro da célula.</text>
+  <text x="30" y="644" font-size="13" fill="#222222">Exceções (sobrepõem a matriz): E1 Callbox ou PMV de serra fora de operação vai a priorizar.</text>
+  <text x="30" y="664" font-size="13" fill="#222222">E2 queda de 20 pontos ou mais em 7 dias vai a inspecionar, no mínimo, mesmo com H Normal.</text>
+
+  <rect x="30" y="682" width="18" height="18" fill="#d6f0df" stroke="#555555"/>
+  <text x="56" y="696" font-size="13" fill="#222222">Monitorar</text>
+  <rect x="150" y="682" width="18" height="18" fill="#fff1b8" stroke="#555555"/>
+  <text x="176" y="696" font-size="13" fill="#222222">Inspecionar</text>
+  <rect x="290" y="682" width="18" height="18" fill="#ffd6a3" stroke="#555555"/>
+  <text x="316" y="696" font-size="13" fill="#222222">Programar manutenção</text>
+  <rect x="480" y="682" width="18" height="18" fill="#f4b4b4" stroke="#555555"/>
+  <text x="506" y="696" font-size="13" fill="#222222">Priorizar atendimento</text>
+  <text x="30" y="718" font-size="13" fill="#444444">Valores H e K dos ativos são dados simulados; faixas e pesos são proposta da equipe.</text>
+</svg>
