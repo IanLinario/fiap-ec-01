@@ -294,3 +294,145 @@ O mesmo modelo calcula os ativos CB-04 e SCA-05 usados na priorização (seção
 - O modelo é linear por partes e trata todos os alarmes de mesma severidade como iguais, mesmo que a origem seja diferente.
 - A escala de criticidade K não entra no índice de saúde; ela entra depois, na priorização (seção 4.2).
 
+## 4. Frente 3: arquitetura e decisão
+
+A Frente 3 escolhe a Opção A (regras de diagnóstico e priorização) e a Opção C (arquitetura da solução). A seção 4.1 descreve a arquitetura e a seção 4.2 as regras de priorização.
+
+### 4.1 Arquitetura do CMA (Opção C da Frente 3)
+
+O CMA é organizado em seis camadas. Cada uma tem uma responsabilidade própria, recebe dados da camada anterior e entrega dados para a seguinte. Essa separação é inspirada nos blocos funcionais da ISO 13374 [11]–[14] (aquisição, processamento de dados, detecção de estado, avaliação de saúde e geração de recomendações). A visão de gestão de ativos, em que cada equipamento é tratado como um bem que precisa render valor ao longo do ciclo de vida, segue a ISO 55000 [9].
+
+![Arquitetura do CMA em seis camadas](docs/diagramas/arquitetura-cma.svg)
+
+#### Componentes
+
+| # | Camada | Responsabilidade | Entrada | Saída |
+|---|---|---|---|---|
+| 1 | Aquisição | Coletar os dados de condição e de manutenção nas fontes existentes, sem alterar o conteúdo original | Equipamentos (SNMP, APIs), logs, planilhas legadas, ordens de serviço (OS) | Mensagens e arquivos brutos, com data de coleta |
+| 2 | Ingestão e padronização | Converter cada fonte para um formato único, validar campos obrigatórios e registrar a origem de cada dado | Dados brutos da camada 1 | Registros padronizados, com status de validação |
+| 3 | Armazenamento | Guardar o cadastro dos ativos, as séries temporais de alarmes e de condição e o histórico de manutenção e inspeções | Registros padronizados da camada 2 | Dados consultáveis por ativo, por trecho e por período |
+| 4 | Processamento | Calcular os subíndices (disponibilidade, alarmes ponderados, corretivas, atraso de preventiva) e o índice de saúde H, de 0 a 100 | Séries e históricos da camada 3 | H e subíndices por ativo e data de cálculo |
+| 5 | Decisão | Classificar o ativo como normal, atenção ou crítico; cruzar essa classe com a criticidade K; calcular o risco R; aplicar as regras de exceção; montar a fila de prioridades; gravar a trilha de auditoria | H, subíndices, criticidade K e eventos recentes | Recomendação (monitorar, inspecionar, programar manutenção ou priorizar atendimento) com a regra disparada |
+| 6 | Apresentação | Mostrar o painel para gestores, o mapa dos ativos, os alertas e os relatórios | Recomendações, fila e índices das camadas 4 e 5 | Telas, alertas e relatórios para decisão humana |
+
+#### Fluxo de informações
+
+O fluxo tem cinco etapas, que correspondem às camadas da seguinte forma:
+
+1. **Receber** (camada 1): o CMA coleta dados de cinco fontes possíveis: equipamentos, logs, planilhas legadas, ordens de serviço e inspeções. Não há tratamento nesta etapa, para que a origem fique preservada.
+2. **Organizar** (camadas 2 e 3): os dados recebidos são convertidos para um formato único, validados e guardados com a identificação do ativo. A consulta por ativo, por trecho e por período depende dessa organização.
+3. **Processar** (camada 4): a partir dos dados organizados, o sistema calcula os quatro subíndices e o índice de saúde H. Esse cálculo é determinístico: a mesma entrada sempre gera o mesmo resultado, o que permite refazer a conta à mão.
+4. **Diagnosticar** (camada 5, primeira parte): o ativo recebe uma classe (normal, atenção ou crítico) a partir de H, e a regra de exceção pode elevar a ação recomendada, sem mudar a classe, quando há queda rápida ou falha de função de segurança.
+5. **Recomendar** (camada 5, segunda parte, e camada 6): o índice H é cruzado com a criticidade K, o risco R é calculado e a ação é definida pelas faixas de R. A recomendação é exibida no painel com o índice, a regra e a data, para que o gestor possa decidir.
+
+A camada 6 não altera nenhum cálculo. Ela só apresenta o que as camadas anteriores produziram, o que facilita a auditoria.
+
+#### Decisões de projeto
+
+- **Camadas separadas:** cada uma pode mudar sem afetar as outras. Por exemplo, trocar a fonte de alarmes da camada 1 não obriga a reescrever o cálculo da camada 4.
+- **Dados brutos preservados:** a camada 2 guarda a origem de cada registro. Assim, um valor suspeito pode ser conferido na fonte original.
+- **Cálculo fora do painel:** o índice e a ação são calculados no processamento e na decisão, e não no painel. O gestor vê sempre o mesmo número que a regra usou.
+- **Trilha de auditoria:** cada recomendação grava o índice, os subíndices, a regra disparada e a data. Isso responde à exigência de decisões rastreáveis do Challenge.
+
+Os valores de exemplo usados nesta seção (pesos, limites e faixas) estão nas seções 3 e 4.2. Todos são propostas da equipe, a validar com dados reais na Sprint 02.
+
+### 4.2 Opção A — regras de diagnóstico e priorização
+
+A opção A define como o CMA transforma a condição de um ativo, somada à sua criticidade, em uma ação de manutenção. São duas entradas, o índice de saúde H (seção 3) e a criticidade K, e uma saída intermediária, o risco R. As regras são determinísticas, então cada recomendação pode ser recalculada e explicada ao gestor.
+
+#### Critério de condição
+
+As faixas do índice de saúde H (escala de 0 a 100) são uma **proposta da equipe**:
+
+| Classe | Faixa de H | Leitura |
+|---|---|---|
+| Normal | 70 a 100 | Desempenho dentro do esperado, sem sinal relevante de degradação. |
+| Atenção | 40 a 69,9 | Sinais de degradação (alarmes, corretivas ou atraso de preventiva) que pedem acompanhamento. |
+| Crítico | 0 a 39,9 | Degradação acentuada; o ativo precisa de ação de manutenção com prioridade. |
+
+#### Critério de criticidade operacional
+
+A criticidade K responde à pergunta "o que acontece com o usuário da rodovia se este ativo parar?". Também é uma **proposta da equipe**, com três níveis:
+
+| K | Nível | Critério | Exemplo |
+|---|---|---|---|
+| 1 | Baixa | Trecho de baixo volume ou com redundância próxima. A falha não interrompe uma função de segurança. | Sensor de contagem coberto por outro equipamento. |
+| 1,5 | Média | Função relevante, com alternativa apenas parcial. | PMV em trecho de volume médio, com outro painel que cobre parte da mensagem. |
+| 2 | Alta | Função de segurança direta, sem redundância: túnel, serra, trecho de alto volume. | Callbox em trecho de serra, único ponto de chamada de emergência. |
+
+#### Fórmula de risco
+
+**R = (100 − H) × K**, com R entre 0 e 200 (proposta da equipe).
+
+`(100 − H)` converte saúde em degradação: quanto pior o ativo, maior o número. Multiplicar pela criticidade faz o impacto no usuário amplificar a condição. Assim, um ativo de criticidade alta com índice medíocre pode liderar a fila, mesmo sem ser o pior índice da amostra.
+
+#### Tabela risco → ação
+
+| Faixa de R | Ação | Sentido prático |
+|---|---|---|
+| R < 30 | Monitorar | Segue na telemetria de rotina, sem visita. |
+| 30 ≤ R < 70 | Inspecionar | Visita para confirmar a causa dos sinais. |
+| 70 ≤ R < 120 | Programar manutenção | Entra no planejamento da próxima janela de manutenção. |
+| R ≥ 120 | Priorizar atendimento | Atendimento com precedência sobre a fila planejada. |
+
+#### Regras de exceção
+
+As exceções sobrepõem a fórmula (proposta da equipe):
+
+- **E1 — função de segurança direta fora de operação.** Callbox, ou PMV em trecho de serra ou com neblina recorrente, com status "fora de operação": ação **Priorizar atendimento**, independentemente de H e R.
+- **E2 — queda rápida do índice.** Se H cai 20 pontos ou mais em 7 dias, a ação mínima é **Inspecionar**, mesmo com classe Normal. A janela curta existe porque o índice usa 30 dias e suaviza quedas súbitas.
+
+A matriz abaixo resume a combinação condição × criticidade → ação:
+
+![Matriz de priorização: condição × criticidade → ação](docs/diagramas/matriz-priorizacao.svg)
+
+#### Exemplos aplicados
+
+Os cinco casos são **simulados**. Os valores de H vêm dos cálculos da Frente 2 (seção 3), e R usa H arredondado a uma casa. O motivo de K é um cenário simulado, não um dado de cadastro.
+
+| Ativo | H | Classe | K | Motivo de K (cenário simulado) | R = (100 − H) × K | Ação | Regra disparada |
+|---|---|---|---|---|---|---|---|
+| CFTV-01 | 94,6 | Normal | 2 | Trecho de alto volume | (100 − 94,6) × 2 = 5,4 × 2 = **10,8** | Monitorar | R < 30 |
+| SCA-05 | 79,0 | Normal | 1,5 | Trecho de volume médio | (100 − 79,0) × 1,5 = 21,0 × 1,5 = **31,5** | Inspecionar | 30 ≤ R < 70 |
+| PMV-02 | 55,5 | Atenção | 1,5 | Trecho de volume médio | (100 − 55,5) × 1,5 = 44,5 × 1,5 = **66,75** | Inspecionar | 30 ≤ R < 70 |
+| SAT-03 | 17,0 | Crítico | 1 | Outro sensor cobre o trecho | (100 − 17,0) × 1 = 83,0 × 1 = **83,0** | Programar manutenção | 70 ≤ R < 120 |
+| CB-04 | 38,7 | Crítico | 2 | Único ponto de chamada de emergência na serra | (100 − 38,7) × 2 = 61,3 × 2 = **122,6** | Priorizar atendimento | R ≥ 120 |
+
+Leitura dos casos:
+
+- **SAT-03** tem o pior índice da amostra (17,0), mas criticidade baixa. Vai para manutenção programada, não para atendimento imediato.
+- **CB-04** tem índice melhor que o SAT-03 (38,7 contra 17,0), mas lidera a fila por ser o único ponto de chamada de emergência na serra. Mostra o caso do enunciado em que a degradação sozinha não define a prioridade: o equipamento com índice melhor passa na frente por ter maior impacto na segurança.
+- **SCA-05** está Normal, mas com criticidade média recebe Inspecionar (R = 31,5). Pode ser excesso de zelo; a questão fica para as limitações (seção 8).
+- Nenhum dos cinco casos dispara E1 ou E2: os dados simulados não trazem CB-04 fora de operação nem a série de 7 dias. As exceções ficam definidas e serão testadas na Sprint 02.
+
+### 4.3 Rastreabilidade
+
+Cada recomendação do CMA grava um registro com tudo o que a produziu. Assim, um gestor ou auditor refaz a conta a partir do registro, o que atende à exigência de decisões **rastreáveis**.
+
+| Campo | Conteúdo | Exemplo (CB-04, simulado) |
+|---|---|---|
+| id_recomendacao | Identificador único | REC-0001 |
+| data_avaliacao | Data e hora da avaliação | 2026-11-20 08:00 |
+| ativo_id | Identificação do equipamento | CB-04 |
+| janela | Período dos dados | Últimos 30 dias (90 dias para C) |
+| entradas_brutas | D, A (ponderado por severidade), C, P e I | D = 93,0; A = 21; C = 2; P = 250; I = 180 |
+| subindices | S_D, S_A, S_C e S_P | 0,30; 0,30; 0,50; 0,611 |
+| H | Índice de saúde, uma casa decimal | 38,7 |
+| classe | Normal, Atenção ou Crítico | Crítico |
+| K | Criticidade usada e sua origem | 2 (alta), do cadastro do ativo |
+| R | Risco calculado | 122,6 |
+| regra | Faixa de R ou exceção disparada | R ≥ 120 |
+| acao | Ação recomendada | Priorizar atendimento |
+| versao_regra | Versão de pesos, faixas, limites e K | v1 (proposta da equipe) |
+| decisao_humana | Aceita, alterada ou recusada, com responsável e data | Pendente |
+
+Regras que tornam o registro confiável:
+
+- **Reprodução.** Recalcular a partir das entradas brutas deve dar o mesmo H, R e ação. Se não der, o registro é sinalizado.
+- **Versão.** Mudança de pesos ou faixas gera nova versão. Recomendações antigas mantêm a versão original.
+- **Trilha de auditoria.** Registros não são apagados nem editados. Uma mudança de estado, como a decisão humana, gera novo registro vinculado ao anterior.
+- **Proveniência.** Cada entrada bruta aponta para a origem: sistema de alarmes, ordem de manutenção, inspeção ou cadastro.
+- **Papel humano.** O CMA recomenda e a pessoa decide. A decisão fica registrada, inclusive quando contraria a recomendação.
+
+Na Sprint 02, esses campos serão a tabela de recomendações do banco de dados (seção 7).
+
