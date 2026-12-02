@@ -538,3 +538,60 @@ A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem 
 - Quais trechos têm rota alternativa, para definir a criticidade K de forma objetiva.
 - Se o histórico de ordens de manutenção está disponível e com qualidade suficiente para a regressão.
 
+## 9. Referências
+
+As referências seguem o formato ABNT simplificado e estão numeradas, e as citações no texto usam esses mesmos números. Só entram fontes confirmadas pela equipe. Os itens com ressalva estão indicados entre colchetes ao final.
+
+1. FIAP. *Apresentação oficial do Challenge 2026.2 – Motiva*. Material do curso, citado no enunciado da Sprint 1.
+
+2. MOTIVA. *Relatório de Sustentabilidade 2025* (versão em inglês). Motiva, 2025. Disponível em: https://arquivos.motiva.com.br/relatorios/ri2025/en. Acesso em: 02 dez. 2026. [Usado só para dados qualitativos; não é o relatório integrado.]
+
+3. FEDERAL HIGHWAY ADMINISTRATION. *Traffic Detector Handbook: Third Edition, Volume I*. Publicação FHWA-HRT-06-108. Washington, DC: FHWA, 2006. Disponível em: https://www.fhwa.dot.gov/publications/research/operations/its/06108/. Acesso em: 02 dez. 2026.
+
+4. FEDERAL HIGHWAY ADMINISTRATION. *Manual on Uniform Traffic Control Devices for Streets and Highways* (MUTCD). 11. ed. Washington, DC: FHWA, 2023. Parte 2, Capítulo 2L (Changeable Message Signs). Disponível em: https://mutcd.fhwa.dot.gov/kno_11th_Edition.htm. Acesso em: 02 dez. 2026. [A página informa a revisão 1 de dezembro de 2025; o texto do Capítulo 2L não foi conferido nessa revisão.]
+
+5. WORLD METEOROLOGICAL ORGANIZATION. *Guide to Instruments and Methods of Observation* (WMO-No. 8). Genebra: WMO, 2023. Edição provisória. [Confirmar a edição vigente no portal da WMO antes da entrega.]
+
+6. WORLD ROAD ASSOCIATION (PIARC). *Road Network Operations & Intelligent Transport Systems*. PIARC. Disponível em: https://rno-its.piarc.org/. Acesso em: 02 dez. 2026.
+
+7. ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. *ABNT NBR 5462*: Confiabilidade e mantenabilidade: terminologia. Rio de Janeiro: ABNT, 1994. [Vigência conferida apenas em agregador de normas.]
+
+8. EUROPEAN COMMITTEE FOR STANDARDIZATION. *EN 13306*: Maintenance: maintenance terminology. Bruxelas: CEN, 2017.
+
+9. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 55000*: Asset management: vocabulary, overview and principles. 2. ed. Genebra: ISO, 2024. Disponível em: https://committee.iso.org/sites/tc251/home/projects/published/iso-55000.html. Acesso em: 02 dez. 2026.
+
+10. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 17359*: Condition monitoring and diagnostics of machines: general guidelines. 3. ed. Genebra: ISO, 2018.
+
+11. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-1*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 1: general guidelines. Genebra: ISO, 2003. [Título conforme a ISO; a BSI usa "general requirements".]
+
+12. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-2*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 2: data processing. Genebra: ISO, 2007. [Entrada confirmada pela listagem da ISO; conteúdo não lido na íntegra.]
+
+13. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-3*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 3: communication. Genebra: ISO, 2012. [Confirmada pela listagem; escopo não lido.]
+
+14. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-4*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 4: presentation. Genebra: ISO, 2015. [Confirmada pela listagem; escopo não lido.]
+
+15. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 14224*: collection and exchange of reliability and maintenance data for equipment. 3. ed. Genebra: ISO, 2016. [Escopo original voltado a petróleo, petroquímica e gás natural; usada como referência de taxonomia.]
+
+16. MOBLEY, R. Keith. *An Introduction to Predictive Maintenance*. 2. ed. Amsterdam; Nova York: Butterworth-Heinemann, 2002.
+
+17. KARDEC, Alan; NASCIF, Júlio. *Manutenção: função estratégica*. Rio de Janeiro: Qualitymark, 1998. [Edição atual não confirmada.]
+
+18. MOUBRAY, John. *Reliability-Centered Maintenance*. 2. ed. Nova York: Industrial Press, 1997.
+
+19. JARDINE, Andrew K. S.; LIN, Daming; BANJEVIC, Dragan. A review on machinery diagnostics and prognostics implementing condition-based maintenance. *Mechanical Systems and Signal Processing*, v. 20, n. 7, p. 1483-1510, 2006.
+
+20. CORMEN, Thomas H. et al. *Introduction to Algorithms*. 4. ed. Cambridge: MIT Press, 2022.
+
+21. PYTHON SOFTWARE FOUNDATION. *heapq: Heap queue algorithm*. Documentação oficial do Python 3. Disponível em: https://docs.python.org/3/library/heapq.html. Acesso em: 02 dez. 2026.
+
+22. PYTHON SOFTWARE FOUNDATION. *bisect: Array bisection algorithm*. Documentação oficial do Python 3. Disponível em: https://docs.python.org/3/library/bisect.html. Acesso em: 02 dez. 2026.
+
+23. MONTGOMERY, Douglas C.; RUNGER, George C. *Applied Statistics and Probability for Engineers*. 6. ed. Hoboken: Wiley, 2013.
+
+24. RUSSELL, Stuart; NORVIG, Peter. *Artificial Intelligence: A Modern Approach*. 4. ed. Hoboken: Pearson, 2020.
+
+25. STREAMLIT. *Streamlit documentation*. Disponível em: https://docs.streamlit.io. Acesso em: 02 dez. 2026.
+
+26. PLOTLY. *Plotly Python: getting started*. Disponível em: https://plotly.com/python/getting-started/. Acesso em: 02 dez. 2026.
+
+27. FOLIUM. *Folium documentation*. Disponível em: https://python-visualization.github.io/folium/latest/. Acesso em: 02 dez. 2026.
