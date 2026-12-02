@@ -6,15 +6,11 @@
 
 | Campo | Informação |
 |---|---|
-| Equipe | [EQUIPE] |
+| Equipe | Grupo 15 |
 
 | Integrante | RM |
 |---|---|
-| [NOME] | [RM] |
-| [NOME] | [RM] |
-| [NOME] | [RM] |
-| [NOME] | [RM] |
-| [NOME] | [RM] |
+| Ian Marrafon Linário Leal | 576816 |
 
 ### Sumário
 
