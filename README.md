@@ -155,3 +155,142 @@ A análise dos cinco equipamentos leva a quatro implicações para o CMA.
 
 O problema do enunciado, em que muitos alarmes podem não significar risco imediato e um equipamento estável pode ser crítico, é tratado de forma mais adequada pela combinação de condição e criticidade operacional.
 
+## 3. Frente 2: dados e indicadores
+
+Esta frente define o que o CMA guarda sobre cada equipamento, como os registros são organizados e consultados, e como os dados viram um indicador de condição. A opção escolhida é a **Opção C — modelagem de indicadores**: um índice de saúde (H) de 0 a 100, calculado a partir de quatro subíndices.
+
+Todos os valores numéricos desta seção são **dados simulados**, criados pela equipe para testar a fórmula. Não são medições da Motiva. Os pesos e os limites são **proposta da equipe**.
+
+### 3.1 Cadastro do equipamento
+
+Cada ativo tem um cadastro com os atributos abaixo. Ele muda pouco: é o que identifica o equipamento e o que define o quanto ele pesa na priorização.
+
+| Atributo | Descrição | Exemplo (simulado) |
+|---|---|---|
+| id | Código único do ativo | CFTV-01 |
+| tipo | CFTV, PMV, SAT, SCA ou Callbox | CFTV |
+| rodovia | Rodovia onde o ativo está instalado | RODOVIA-X (simulada) |
+| km | Quilometragem do ponto de instalação | km 102,4 |
+| sentido | Crescente ou decrescente | Crescente |
+| lat/long | Coordenadas para o mapa do painel | -23,5000 / -46,6000 |
+| fabricante/modelo | Identificação do equipamento | [FABRICANTE] / [MODELO] |
+| data de instalação | Início da vida do ativo | 15/03/2019 |
+| criticidade (K) | Escala 1, 1,5 ou 2 (ver 4.2) | 2 |
+| intervalo de preventiva (I) | Dias entre preventivas recomendadas | 180 |
+| estado operacional | Em operação, degradado ou fora de operação | Em operação |
+
+### 3.2 Histórico
+
+Além do cadastro, o CMA guarda três tipos de registro:
+
+- **Eventos de alarme:** data e hora, id do ativo, código do alarme e severidade (crítico, maior ou menor). São a base do subíndice de alarmes.
+- **Ordens de manutenção:** tipo (corretiva ou preventiva), data de abertura, data de fechamento e causa. Permitem contar as corretivas e saber quando foi a última preventiva.
+- **Inspeções e disponibilidade:** data, resultado e horas fora de operação. São a base da disponibilidade (D).
+
+A norma ISO 14224 [15] trata da coleta e da troca de dados de confiabilidade e manutenção de equipamentos, incluindo uma taxonomia de falhas. Adotar uma taxonomia parecida no CMA permite comparar equipamentos de tipos diferentes e de trechos diferentes, o que os registros soltos em planilhas não permitem hoje.
+
+### 3.3 Organização e consulta
+
+As consultas que o CMA precisa responder são: encontrar um ativo pelo id, listar os ativos de um trecho, ordenar os ativos pelo índice de saúde e montar a fila de atendimento. A tabela mostra a estrutura escolhida para cada uma.
+
+| Consulta | Estrutura ou algoritmo | Complexidade (caso médio) |
+|---|---|---|
+| Buscar ativo pelo id | Dicionário (tabela hash) | O(1) |
+| Achar o ponto de um km na rodovia | Lista ordenada por (rodovia, km) com busca binária (`bisect`) | O(log n) para achar o ponto |
+| Listar os ativos de um trecho | Continuação da busca binária até o fim do trecho | O(k), onde k é o número de ativos listados |
+| Ordenar os ativos por H | `sorted` com chave, que usa o timsort | O(n log n) |
+| Montar a fila de atendimento | Fila de prioridade (`heapq`) | O(log n) por inserção ou remoção; O(1) para ver o primeiro |
+| Filtrar por tipo ou rodovia sem índice | Varredura linear | O(n) |
+
+As escolhas seguem o uso. O id é a chave mais consultada, então um dicionário responde em tempo constante. Os ativos de um trecho formam um intervalo contínuo de quilometragem, então uma lista ordenada com busca binária é natural. A fila de atendimento precisa estar sempre com o maior risco no topo; como o `heapq` é uma fila de mínimo, o risco entra com sinal negativo. O volume de ativos ainda é uma hipótese a validar com a Motiva. A escolha das estruturas não muda o resultado, só o tempo de resposta. Os conceitos de complexidade e de ordenação estão em Cormen et al. [20], e as bibliotecas `bisect` e `heapq` estão na documentação oficial do Python [21][22].
+
+### 3.4 Algoritmos: condicionais, laços e funções
+
+O cálculo é feito por funções pequenas, uma para cada subíndice, e por um laço que percorre os ativos. Cada função recebe apenas os dados de que precisa e devolve um número entre 0 e 1. O pseudocódigo abaixo mostra a ideia; não é código executável.
+
+```
+função subindice_disponibilidade(D):
+    s = (D - 90) / 10
+    devolve limitar(s, 0, 1)
+
+função subindice_alarmes(alarmes_30d):
+    A = soma dos pesos dos alarmes (crítico = 3, maior = 2, menor = 1)
+    devolve max(0, 1 - A / 30)
+
+função subindice_preventiva(P, I):
+    se P <= I: devolve 1
+    senão: devolve max(0, 1 - (P - I) / I)
+
+função indice_saude(ativo):
+    S_D = subindice_disponibilidade(ativo.D)
+    S_A = subindice_alarmes(ativo.alarmes_30d)
+    S_C = max(0, 1 - ativo.corretivas_90d / 4)
+    S_P = subindice_preventiva(ativo.dias_desde_preventiva, ativo.I)
+    devolve 100 × (0,35·S_D + 0,30·S_A + 0,20·S_C + 0,15·S_P)
+
+função classificar(H):
+    se H >= 70: devolve "Normal"
+    se H >= 40: devolve "Atenção"
+    devolve "Crítico"
+
+para cada ativo em ativos:
+    ativo.H = arredonda(indice_saude(ativo), 1)
+    ativo.classe = classificar(ativo.H)
+```
+
+A classificação usa o H já arredondado a uma casa. Assim, um índice de 69,96 vira 70,0 e entra em Normal, sem ambiguidade nas faixas.
+
+### 3.5 Opção C — Modelo do índice de saúde
+
+**Variáveis e subíndices.** O índice combina quatro variáveis, cada uma convertida em um subíndice entre 0 e 1 (normalização). A janela padrão é de 30 dias, exceto onde indicado.
+
+| Var. | Significado | Subíndice (0 a 1) | Peso |
+|---|---|---|---|
+| D | Disponibilidade operacional em 30 dias (%) | `S_D = clamp((D − 90) / 10, 0, 1)` (90% ou menos vale 0; 100% vale 1) | 0,35 |
+| A | Alarmes ponderados em 30 dias: crítico = 3, maior = 2, menor = 1 | `S_A = max(0, 1 − A / 30)` | 0,30 |
+| C | Manutenções corretivas em 90 dias | `S_C = max(0, 1 − C / 4)` | 0,20 |
+| P | Dias desde a última preventiva, com intervalo recomendado I | `S_P = 1` se P ≤ I; senão `max(0, 1 − (P − I) / I)` | 0,15 |
+
+**Fórmula:** `H = 100 × (0,35·S_D + 0,30·S_A + 0,20·S_C + 0,15·S_P)`, arredondado a uma casa.
+
+**Faixas:** 70 a 100 = **Normal**; 40 a 69,9 = **Atenção**; 0 a 39,9 = **Crítico**.
+
+**Pesos.** A disponibilidade tem o maior peso porque é o efeito que o usuário da rodovia sente. Os alarmes são o sinal mais cedo e o mais abundante, mas também o mais ruidoso; por isso cada alarme é ponderado pela severidade e a contribuição é limitada a zero. As corretivas recorrentes indicam degradação. O atraso da preventiva é um fator de risco, não uma falha em si, e por isso tem o menor peso. Os limites (90%, 30 pontos e 4 corretivas) são hipóteses a calibrar com dados reais na Sprint 02.
+
+**Três cálculos à mão (dados simulados).**
+
+*Caso 1 — CFTV-01 (Normal)*
+Dados: D = 99,6%; alarmes = 2 menores + 1 maior → A = 2·1 + 1·2 = 4; C = 0; P = 40 dias, I = 180.
+- S_D = (99,6 − 90)/10 = 0,96 → 0,35 × 0,96 = 0,3360
+- S_A = 1 − 4/30 = 0,8667 → 0,30 × 0,8667 = 0,2600
+- S_C = 1 − 0/4 = 1 → 0,20 × 1 = 0,2000
+- S_P = 1 (40 ≤ 180) → 0,15 × 1 = 0,1500
+- Soma = 0,9460 → **H = 94,6 → Normal**
+
+*Caso 2 — PMV-02 (Atenção)*
+Dados: D = 96,0%; alarmes = 2 críticos + 4 maiores + 4 menores → A = 6 + 8 + 4 = 18; C = 2; P = 210, I = 180.
+- S_D = (96 − 90)/10 = 0,60 → 0,2100
+- S_A = 1 − 18/30 = 0,40 → 0,1200
+- S_C = 1 − 2/4 = 0,50 → 0,1000
+- S_P = 1 − (210 − 180)/180 = 1 − 0,1667 = 0,8333 → 0,15 × 0,8333 = 0,1250
+- Soma = 0,5550 → **H = 55,5 → Atenção**
+
+*Caso 3 — SAT-03 (Crítico)*
+Dados: D = 92,0%; alarmes = 5 críticos + 6 maiores + 3 menores → A = 15 + 12 + 3 = 30; C = 3; P = 300, I = 180.
+- S_D = (92 − 90)/10 = 0,20 → 0,0700
+- S_A = 1 − 30/30 = 0 → 0
+- S_C = 1 − 3/4 = 0,25 → 0,0500
+- S_P = 1 − (300 − 180)/180 = 1 − 0,6667 = 0,3333 → 0,15 × 0,3333 = 0,0500
+- Soma = 0,1700 → **H = 17,0 → Crítico**
+
+O mesmo modelo calcula os ativos CB-04 e SCA-05 usados na priorização (seção 4.2).
+
+**Sensibilidade.** Por unidade e dentro da faixa linear, uma corretiva a mais tira 5 pontos, um ponto percentual de disponibilidade tira 3,5, um alarme ponderado tira 1 e um dia de atraso de preventiva tira cerca de 0,08; assim, o peso maior (disponibilidade) não é o que mais move o índice por unidade, e as corretivas são o fator de maior efeito por evento.
+
+**Limitações do modelo.**
+- Os pesos e os limites são hipóteses da equipe, não valores validados com a Motiva.
+- A relação entre os subíndices e a falha real ainda não foi testada; sem histórico de falhas rotulado, o índice mede condição, não prevê falha.
+- A janela fixa de 30 dias pode esconder uma degradação lenta ou reagir demais a um pico de alarmes.
+- O modelo é linear por partes e trata todos os alarmes de mesma severidade como iguais, mesmo que a origem seja diferente.
+- A escala de criticidade K não entra no índice de saúde; ela entra depois, na priorização (seção 4.2).
+
