@@ -1,20 +1,34 @@
+# FIAP - Faculdade de Informática e Administração Paulista
+
+<p align="center">
+<a href="https://www.fiap.com.br/">
+  <img src="https://raw.githubusercontent.com/equipe1ccon/FIAP-PORTFOLIO-1CCON/master/assets/logo-fiap.png" 
+       alt="FIAP - Faculdade de Informática e Administração Paulista" 
+       width="40%">
+</a>
+</p>
+
+<br>
+
 # Centro Inteligente de Monitoramento de Ativos Rodoviários (CMA)
 
 **Enterprise Challenge 2026 — Motiva + FIAP — Sprint 1**
 
-## 0. Identificação da equipe
+## Grupo 15
 
-| Campo | Informação |
-|---|---|
-| Equipe | Grupo 15 |
+## 👨‍🎓 Integrantes: 
+- <a href="https://github.com/IanLinario">Ian Marrafon Linário Leal</a> – RM576816
 
-| Integrante | RM |
-|---|---|
-| Ian Marrafon Linário Leal | 576816 |
+## 👩‍🏫 Professores:
+
+### Tutor(a)
+- <a href="https://www.linkedin.com/in/andretritiack/">André Tritiack de Farias</a>
+
+### Coordenador(a)
+- <a href="https://www.linkedin.com/in/andregodoichiovato/">André Godoi Chiovato</a>
 
 ### Sumário
 
-- [0. Identificação da equipe](#0-identificação-da-equipe)
 - [1. Contexto e problema](#1-contexto-e-problema)
 - [2. Frente 1: análise dos equipamentos](#2-frente-1-análise-dos-equipamentos)
 - [3. Frente 2: dados e indicadores](#3-frente-2-dados-e-indicadores)
@@ -589,3 +603,33 @@ As referências seguem o formato ABNT simplificado e estão numeradas, e as cita
 20. FOLIUM. *Folium documentation*. Disponível em: https://python-visualization.github.io/folium/latest/. Acesso em: 02 dez. 2026.
 
 21. FIAP. *Enterprise Challenge 2026 – Motiva: Sprint 1* (enunciado da atividade). FIAP ON, 2026. Material do curso, copiado do portal em 17 nov. 2026.
+
+## 📁 Estrutura de pastas
+
+A entrega usa só o necessário para uma Sprint de pesquisa:
+
+* **`README.md`**: documento central, com as três frentes, o índice de saúde, as regras, o painel, a Sprint 02 e as referências.
+* **`ENTREGA.txt`**: o link do repositório, que é o arquivo enviado no FIAP ON.
+* **`docs/atividade.md`**: cópia do enunciado da atividade.
+* **`docs/diagramas/`**: os três SVGs referenciados no README (arquitetura, matriz de priorização e painel).
+
+Não há pastas `src/` nem `data/`: a Sprint 1 não exige código, e os dados simulados aparecem nas tabelas do README.
+
+## 🔧 Como executar o código
+
+Não há código executável nesta Sprint. Os diagramas abrem em qualquer navegador, e o README pode ser lido direto no GitHub.
+
+## 📎 Links e Observações
+
+### 🔗 Links do Projeto
+
+* **Repositório:** [github.com/IanLinario/fiap-ec-01](https://github.com/IanLinario/fiap-ec-01).
+
+### 📢 Observações Gerais
+
+* **Participação na Competição:** [ ] Sim, aceitamos participar / [X] Não vamos participar.
+
+
+## 📋 Licença
+
+<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://github.com/fiap-tutoria/FIAP-PORTFOLIO-AI">TEMPLATE - FIAP PORTFÓLIO AI</a> por <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://fiap.com.br">FIAP</a> está licenciado sobre <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.</p>
