@@ -436,3 +436,105 @@ Regras que tornam o registro confiável:
 
 Na Sprint 02, esses campos serão a tabela de recomendações do banco de dados (seção 7).
 
+## 5. Painel operacional
+
+O painel é a tela que o gestor usa para saber quais ativos precisam de atenção e por quê. A proposta tem seis visualizações, mostradas no esboço abaixo. Todos os valores do esboço são **simulados** e vêm dos casos da seção 3.5 e da seção 4.2.
+
+![Wireframe do painel operacional](docs/diagramas/painel-wireframe.svg)
+
+| Visualização | Conteúdo | Decisão que apoia |
+|---|---|---|
+| Mapa dos ativos | Localização de cada ativo, com cor e texto indicando a classe (Normal, Atenção, Crítico) | Onde estão os problemas no trecho e se há concentração de ativos degradados numa mesma região |
+| Ranking (fila de prioridades) | Lista ordenada pelo risco R, com índice H, classe, R e ação sugerida | Qual ativo o time de atendimento deve visitar primeiro |
+| Tendência do índice H (90 dias) | Linha do índice de um ativo, com a linha de referência 40 (limite entre Atenção e Crítico) | Se o ativo está se degradando de forma lenta, o que pede inspeção antes que cruze o limite |
+| Comparação de índices (barras) | H de cada ativo, agrupado por tipo ou por trecho | Quais tipos de equipamento ou quais trechos concentram a degradação, para orientar compras de peças e planos preventivos |
+| Detalhe do ativo | Subíndices S_D, S_A, S_C e S_P, últimos alarmes, ordens de manutenção abertas e a regra disparada | Se a ação recomendada faz sentido e qual subíndice puxou o índice para baixo |
+| Filtros | Rodovia, tipo, criticidade e período de análise | Restringir a visão a um trecho ou a uma criticidade, por exemplo, só os ativos de criticidade 2 |
+
+**Regra de apresentação.** Cor sempre vem acompanhada de texto (classe escrita ao lado do marcador), para que a informação não dependa só da cor.
+
+## 6. Papel da análise computacional e da IA
+
+A solução usa computação em três níveis. Eles têm complexidade, custo e exigência de dados diferentes, e a equipe quer entregar os dois primeiros antes de pensar no terceiro.
+
+| Nível | O que faz | Quando entra | Exigência de dados |
+|---|---|---|---|
+| 1. Análise determinística | Calcula o índice H, classifica o ativo e aplica as regras de priorização | Sprint 02 | Cadastro, alarmes e ordens de manutenção |
+| 2. Estatística | Regressão linear simples sobre o índice H ao longo do tempo, para estimar em quantos dias o ativo cruza o limite 40 | Depois da Sprint 02, como evolução | Série de H por ativo (diária ou semanal), cobrindo ao menos 4 semanas |
+| 3. IA e aprendizado de máquina | Detecção de anomalias e classificação de padrões de alarme | Evolução futura | Histórico rotulado, com falhas confirmadas |
+
+**Nível 1: por que começar pelas regras.** Uma regra explícita (por exemplo, "R maior ou igual a 120 gera priorização") pode ser lida, testada e explicada ao gestor. Isso atende ao requisito de rastreabilidade do enunciado. O risco é o modelo ser simples demais, e por isso os limites e os pesos ficam como hipóteses a calibrar (seção 8).
+
+**Nível 2: regressão linear simples.** Para um ativo com histórico de H, o modelo ajusta uma reta `H = a + b·t`, em que `t` são os dias. Como a degradação faz H cair, `b` é negativo. O número de dias até o limite 40 é `t* = (40 − a) / b`, contado a partir do dia zero. A regressão ajuda a ver tendência e não substitui a regra. Ela aparece aqui só como evolução, porque não é a opção de aprofundamento escolhida pela equipe nesta Sprint.
+
+*Exemplo simulado.* Um ativo tem H = 52, 49, 47, 44 e 41 nos dias 0, 7, 14, 21 e 28. Pelo método dos mínimos quadrados [23], obtemos `b` = −0,386 por dia e `a` = 52,0. Para H = 40, `t*` = (40 − 52,0) / (−0,386) ≈ 31,1 dias, ou seja, cerca de 3 dias depois do último registro. A conta é feita com dados simulados; não representa um ativo real da Motiva. O exemplo usa 5 pontos semanais só para fins didáticos; uma série real terá mais pontos e exigirá verificação de qualidade antes do ajuste.
+
+**Nível 3: IA como evolução.** Modelos de aprendizado de máquina [24] podem encontrar padrões que as regras não cobrem, como uma sequência de alarmes menores que anuncia uma falha. Isso só faz sentido com histórico suficiente e rotulado, ou seja, com registros de falhas confirmadas. Sem esse histórico, o modelo aprende ruído. Por isso o nível 3 fica como evolução condicionada aos dados, e não como promessa da Sprint 02.
+
+**Riscos e limites.**
+
+- **Dados insuficientes:** poucos meses de histórico limitam a regressão e impedem o nível 3.
+- **Viés:** se alarmes de um tipo de equipamento forem registrados com mais cuidado, a comparação entre tipos fica distorcida.
+- **Explicabilidade:** o gestor precisa entender por que um ativo está em Crítico. Por isso o painel mostra os subíndices e a regra disparada.
+- **Papel humano:** o CMA recomenda e prioriza. A decisão de enviar uma equipe, parar um equipamento ou mudar um limite continua com a pessoa responsável pela operação.
+
+## 7. Plano da Sprint 02
+
+A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem abaixo vai do dado até a tela, porque cada etapa depende da anterior.
+
+| Ordem | Funcionalidade | Entrega | Depende de |
+|---|---|---|---|
+| 1 | Gerador de dados simulados | Script que cria cadastros, alarmes e ordens de manutenção para 20 a 30 ativos, incluindo os cinco casos deste README | Nada |
+| 2 | Modelo de dados e carga | Tabelas do cadastro, do histórico de alarmes e das ordens, com carga a partir do gerador | 1 |
+| 3 | Cálculo do índice | Função que calcula S_D, S_A, S_C, S_P e H (0 a 100) para um ativo e uma data | 2 |
+| 4 | Regras de priorização e fila | Classe, risco R, ação e fila ordenada, com as exceções E1 e E2 e registro da regra disparada | 3 |
+| 5 | Painel | Tela com as seis visualizações da seção 5 e os filtros | 4 |
+| 6 | Testes | Testes automatizados com os cinco casos deste README como referência: CFTV-01, PMV-02, SAT-03, CB-04 e SCA-05 | 3 e 4 |
+
+**Tecnologias e justificativa.**
+
+| Tecnologia | Uso | Justificativa |
+|---|---|---|
+| Python 3 | Linguagem de todo o protótipo | Linguagem indicada nas referências técnicas do enunciado, com bibliotecas maduras para dados |
+| pandas | Carga, limpeza e cálculo dos subíndices | Operações por coluna evitam laços manuais e deixam as contas legíveis |
+| SQLite (ou CSV na primeira versão) | Armazenamento do cadastro e do histórico | Banco de arquivo único, sem servidor, adequado a um protótipo |
+| Streamlit | Painel web | Monta a tela em Python puro, sem front-end separado [25] |
+| Plotly | Gráficos de tendência e de barras | Gráficos interativos com linha de referência, usados no painel [26] |
+| Folium (ou Leaflet) | Mapa dos ativos | Mapa com marcadores coloridos por classe e texto de apoio [27] |
+| pytest | Testes | Padrão para testar funções puras, como o cálculo de H e as regras |
+
+**Critérios de pronto da Sprint 02.**
+
+- Os cinco casos da seção 3.5 e da seção 4.2 são reproduzidos pelo código com a mesma saída, com diferença máxima de 0,1 ponto no índice H por causa do arredondamento.
+- Cada recomendação gravada tem data, índice, subíndices e regra disparada.
+- O painel abre a partir de um comando único e funciona com os dados gerados.
+- O README traz as instruções de execução e a lista do que ficou fora da Sprint 02.
+
+## 8. Decisões da equipe e limitações
+
+### 8.1 Decisões
+
+| Decisão | Valor adotado | Por quê | Alternativa descartada |
+|---|---|---|---|
+| Pesos do índice H | D 0,35; A 0,30; C 0,20; P 0,15 | Disponibilidade é o efeito que o usuário sente; atraso de preventiva é risco, não falha | Pesos iguais: tratam atraso de preventiva como tão grave quanto indisponibilidade |
+| Limites dos subíndices | Disponibilidade 90%; alarmes 30 pontos; corretivas 4 em 90 dias | São pontos de partida para uma primeira calibração | Limites por tipo de equipamento: exigem dados que ainda não existem |
+| Faixas de classe | Normal 70 a 100; Atenção 40 a 69,9; Crítico 0 a 39,9 | Os limiares 70 e 40 são propostas da equipe, pontos de partida a calibrar na Sprint 02 | Faixas iguais de 33 pontos: mais simples, mas sem base para escolher os cortes e sem separar a fronteira entre Atenção e Crítico |
+| Criticidade K | 1, 1,5 ou 2 | Escala curta, fácil de preencher por quem opera | Escala de 1 a 10: mais precisa, mas sem base para preencher com segurança |
+| Ação por risco R | Faixas de 30, 70 e 120 | Mantém a ação previsível e fácil de explicar | Ação só pela classe: ignora criticidade, o que contraria o enunciado |
+| Exceções E1 e E2 | Equipamento de segurança fora de operação; queda de 20 pontos em 7 dias | Cobrem casos em que a fórmula sozinha erra | Sem exceções: deixaria uma callbox parado com risco baixo |
+
+### 8.2 Limitações
+
+- **Dados simulados.** Todos os valores de exemplo são simulados e servem para testar o cálculo, não para concluir sobre a operação real.
+- **Pesos e limites são hipóteses.** A justificativa é da equipe. A calibração depende de histórico real da Motiva.
+- **Caso SCA-05.** Um ativo Normal com criticidade média (H 79,0, R 31,5) cai em Inspecionar. A equipe considera isso uma inspeção leve e aceitável, mas a regra pode gerar visitas desnecessárias. Isso fica para discussão com a Motiva.
+- **Índice não prevê falha.** H mede a condição atual com base em uma janela de 30 e 90 dias. A estimativa de quando o índice cruza um limite exige a regressão; a previsão de falha exige, além disso, histórico rotulado.
+- **Sem dados de campo.** A proposta não foi validada com dados de sensores em campo, apenas com registros simulados.
+
+### 8.3 O que validar com a Motiva
+
+- Quais alarmes existem e como são classificados em severidade (crítico, maior, menor).
+- Qual é o intervalo de preventiva de cada tipo de equipamento.
+- Quais trechos têm rota alternativa, para definir a criticidade K de forma objetiva.
+- Se o histórico de ordens de manutenção está disponível e com qualidade suficiente para a regressão.
+
