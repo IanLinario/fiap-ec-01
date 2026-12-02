@@ -16,19 +16,19 @@
   <text x="26" y="112" font-weight="bold" fill="#000000">1. Mapa dos ativos (cor e texto = classe)</text>
   <polyline points="40,300 150,250 260,240 380,190 430,170" fill="none" stroke="#888888" stroke-width="6"/>
   <text x="40" y="320" fill="#333333">Rodovia (trecho simulado)</text>
-  <!-- Marcadores: Normal = verde, Atencao = amarelo, Critico = vermelho -->
+  <!-- Marcadores: Normal = verde, Atenção = amarelo, Crítico = vermelho -->
   <circle cx="120" cy="262" r="10" fill="#1b7f3b"/>
   <text x="136" y="266" fill="#000000">CFTV-01 (Normal)</text>
   <circle cx="230" cy="222" r="10" fill="#c98a00"/>
-  <text x="246" y="226" fill="#000000">PMV-02 (Atencao)</text>
+  <text x="246" y="226" fill="#000000">PMV-02 (Atenção)</text>
   <circle cx="330" cy="262" r="10" fill="#b3261e"/>
-  <text x="300" y="286" fill="#000000">SAT-03 (Critico)</text>
+  <text x="300" y="286" fill="#000000">SAT-03 (Crítico)</text>
   <circle cx="390" cy="160" r="10" fill="#1b7f3b"/>
   <text x="330" y="150" fill="#000000">SCA-05 (Normal)</text>
   <circle cx="170" cy="300" r="10" fill="#b3261e"/>
-  <text x="186" y="304" fill="#000000">CB-04 (Critico)</text>
+  <text x="186" y="304" fill="#000000">CB-04 (Crítico)</text>
   <!-- Legenda -->
-  <text x="26" y="358" fill="#000000">Legenda:  verde = Normal (H 70 a 100)   amarelo = Atencao (H 40 a 69,9)   vermelho = Critico (H 0 a 39,9)</text>
+  <text x="26" y="358" fill="#000000">Legenda:  verde = Normal (H 70 a 100)   amarelo = Atenção (H 40 a 69,9)   vermelho = Crítico (H 0 a 39,9)</text>
 
   <!-- Painel 2: ranking -->
   <rect x="472" y="92" width="472" height="284" fill="none" stroke="#555555"/>
@@ -43,19 +43,19 @@
   <text x="490" y="168" fill="#000000">1</text>
   <text x="530" y="168" fill="#000000">CB-04</text>
   <text x="596" y="168" fill="#000000">38,7</text>
-  <text x="640" y="168" fill="#000000">Critico</text>
+  <text x="640" y="168" fill="#000000">Crítico</text>
   <text x="720" y="168" fill="#000000">122,6</text>
   <text x="790" y="168" fill="#000000">Priorizar atendimento</text>
   <text x="490" y="202" fill="#000000">2</text>
   <text x="530" y="202" fill="#000000">SAT-03</text>
   <text x="596" y="202" fill="#000000">17,0</text>
-  <text x="640" y="202" fill="#000000">Critico</text>
+  <text x="640" y="202" fill="#000000">Crítico</text>
   <text x="720" y="202" fill="#000000">83,0</text>
-  <text x="790" y="202" fill="#000000">Programar manutencao</text>
+  <text x="790" y="202" fill="#000000">Programar manutenção</text>
   <text x="490" y="236" fill="#000000">3</text>
   <text x="530" y="236" fill="#000000">PMV-02</text>
   <text x="596" y="236" fill="#000000">55,5</text>
-  <text x="640" y="236" fill="#000000">Atencao</text>
+  <text x="640" y="236" fill="#000000">Atenção</text>
   <text x="720" y="236" fill="#000000">66,75</text>
   <text x="790" y="236" fill="#000000">Inspecionar</text>
   <text x="490" y="270" fill="#000000">4</text>
@@ -80,7 +80,7 @@
   <text x="30" y="444" fill="#000000">100</text>
   <text x="34" y="544" fill="#000000">0</text>
   <line x1="50" y1="500" x2="300" y2="500" stroke="#b3261e" stroke-dasharray="6,4"/>
-  <text x="150" y="496" fill="#b3261e">limite 40 (Critico)</text>
+  <text x="150" y="496" fill="#b3261e">limite 40 (Crítico)</text>
   <polyline points="70,478 120,482 170,489 220,494 260,499 290,503" fill="none" stroke="#1f4e79" stroke-width="2"/>
   <text x="60" y="560" fill="#000000">dia -90</text>
   <text x="240" y="560" fill="#000000">hoje</text>
@@ -109,12 +109,12 @@
   <!-- Painel 5: detalhe do ativo -->
   <rect x="644" y="388" width="300" height="200" fill="none" stroke="#555555"/>
   <text x="654" y="408" font-weight="bold" fill="#000000">5. Detalhe: CB-04 (simulado)</text>
-  <text x="654" y="430" fill="#000000">H = 38,7  (Critico)  K = 2</text>
+  <text x="654" y="430" fill="#000000">H = 38,7  (Crítico)  K = 2</text>
   <text x="654" y="452" fill="#000000">S_D 0,30 | S_A 0,30 | S_C 0,50 | S_P 0,61</text>
   <text x="654" y="474" fill="#000000">Alarmes 30 dias: A = 21 (ponderado)</text>
   <text x="654" y="496" fill="#000000">Corretivas 90 dias: C = 2</text>
   <text x="654" y="518" fill="#000000">Ultimos alarmes: [lista do historico]</text>
-  <text x="654" y="540" fill="#000000">OS abertas: [lista da ordem de manutencao]</text>
+  <text x="654" y="540" fill="#000000">OS abertas: [lista da ordem de manutenção]</text>
   <text x="654" y="570" fill="#000000">Acao: Priorizar atendimento (R = 122,6, maior ou igual a 120)</text>
 
   <!-- Rodape -->

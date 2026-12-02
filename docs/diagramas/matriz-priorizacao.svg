@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 730" width="900" height="730" font-family="sans-serif">
   <rect x="0" y="0" width="900" height="730" fill="#ffffff"/>
   <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#111111">Matriz de priorização: condição × criticidade</text>
-  <text x="450" y="58" text-anchor="middle" font-size="13" fill="#444444">Ação definida por R = (100 − H) × K. Os cinco casos da seção (c) estão marcados.</text>
+  <text x="450" y="58" text-anchor="middle" font-size="13" fill="#444444">Ação definida por R = (100 − H) × K. Os cinco casos da seção 4.2 estão marcados.</text>
 
   <text x="422" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#111111">Criticidade operacional K</text>
   <text x="318" y="104" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">K = 1 (baixa)</text>

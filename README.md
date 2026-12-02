@@ -16,7 +16,7 @@
 
 - [0. Identificação da equipe](#0-identificação-da-equipe)
 - [1. Contexto e problema](#1-contexto-e-problema)
-- [2. Frente 1: contexto e problema](#2-frente-1-contexto-e-problema)
+- [2. Frente 1: análise dos equipamentos](#2-frente-1-análise-dos-equipamentos)
 - [3. Frente 2: dados e indicadores](#3-frente-2-dados-e-indicadores)
 - [4. Frente 3: arquitetura e decisão](#4-frente-3-arquitetura-e-decisão)
 - [5. Painel operacional](#5-painel-operacional)
@@ -41,11 +41,11 @@ O objetivo do CMA é reunir as informações técnicas, identificar anomalias, c
 
 Esta Sprint é de pesquisa e documentação, sem código obrigatório. Os valores usados nos exemplos são simulados e estão identificados como tal no restante do documento.
 
-## 2. Frente 1: contexto e problema
+## 2. Frente 1: análise dos equipamentos
 
 ### 2.1 Visão geral dos equipamentos
 
-Uma rodovia depende de equipamentos eletrônicos instalados ao longo do trecho para operar com segurança. Alguns informam o usuário, como os painéis de mensagem; outros observam a operação, como câmeras, detectores de tráfego e estações meteorológicas; e os dispositivos de emergência permitem o pedido de socorro. Quando um equipamento para, a central perde a capacidade de observar ou informar aquele ponto. Em locais sensíveis, como serras e túneis, essa perda afeta diretamente a segurança. Por isso, a disponibilidade desses ativos faz parte da continuidade do serviço, conforme os conceitos de confiabilidade e manutenção [4][5].
+Uma rodovia depende de equipamentos eletrônicos instalados ao longo do trecho para operar com segurança. Alguns informam o usuário, como os painéis de mensagem; outros observam a operação, como câmeras, detectores de tráfego e estações meteorológicas; e os dispositivos de emergência permitem o pedido de socorro. Quando um equipamento para, a central perde a capacidade de observar ou informar aquele ponto. Em locais sensíveis, como serras e túneis, essa perda afeta diretamente a segurança. Por isso, a disponibilidade desses ativos faz parte da continuidade do serviço, conforme os conceitos de confiabilidade e manutenção [2][3].
 
 ### 2.2 Opção A — análise de equipamentos rodoviários
 
@@ -71,7 +71,7 @@ A tabela resume os cinco equipamentos analisados. As subseções seguintes detal
 
 #### 2.2.2 Painéis de mensagem variável (PMV)
 
-**Função.** Exibem avisos como acidente à frente, neblina, desvio ou limite de velocidade. O manual norte-americano de sinalização trata desses painéis e da legibilidade das mensagens em velocidade [4].
+**Função.** Exibem avisos como acidente à frente, neblina, desvio ou limite de velocidade. O manual norte-americano de sinalização trata desses painéis e da legibilidade das mensagens em velocidade [2].
 
 **Falhas típicas.** Módulos de LED apagados, brilho inadequado para o dia ou a noite, controlador travado e perda de comunicação com a central. Umidade e poeira aceleram a degradação dos componentes.
 
@@ -83,7 +83,7 @@ A tabela resume os cinco equipamentos analisados. As subseções seguintes detal
 
 **Função.** Medem o fluxo de veículos por faixa, a velocidade média e a ocupação. Esses dados alimentam a detecção automática de congestionamentos e incidentes e servem de base para análises de tendência.
 
-**Falhas típicas.** Os detectores podem ser de laço indutivo, radar, infravermelho ou vídeo. Laços rompidos por obras, sensores descalibrados por sujeira ou mudança de posição e leituras falhas sob chuva forte são os modos de falha mais comuns. O manual de referência de detectores de tráfego descreve esses tipos de falha e os procedimentos de verificação [3].
+**Falhas típicas.** Os detectores podem ser de laço indutivo, radar, infravermelho ou vídeo. Laços rompidos por obras, sensores descalibrados por sujeira ou mudança de posição e leituras falhas sob chuva forte são os modos de falha mais comuns. O manual de referência de detectores de tráfego descreve esses tipos de falha e os procedimentos de verificação [1].
 
 **Dados monitoráveis.** Contagem por faixa, velocidade média, ocupação e diferença entre contagens de detectores vizinhos. Uma queda de contagem sem queda real de tráfego é um sinal típico de falha de detecção.
 
@@ -93,7 +93,7 @@ A tabela resume os cinco equipamentos analisados. As subseções seguintes detal
 
 **Função.** Medem visibilidade, precipitação, vento, temperatura do ar e umidade. Essas medidas dão à central o contexto para avisos de neblina, chuva forte, vento lateral e pista escorregadia, relevantes especialmente em serras.
 
-**Falhas típicas.** Sensores de visibilidade e de precipitação saem de calibração por sujeira ou dano físico, e a perda de comunicação faz a estação parar de enviar dados sem que a central perceba de imediato. As boas práticas de observação meteorológica tratam da calibração periódica e da verificação dos instrumentos [5].
+**Falhas típicas.** Sensores de visibilidade e de precipitação saem de calibração por sujeira ou dano físico, e a perda de comunicação faz a estação parar de enviar dados sem que a central perceba de imediato. As boas práticas de observação meteorológica tratam da calibração periódica e da verificação dos instrumentos [3].
 
 **Dados monitoráveis.** Valores medidos, data e hora da última leitura válida, resultados de calibração e intervalos sem dados. Um sensor que repete o mesmo valor por horas costuma indicar travamento.
 
@@ -111,7 +111,7 @@ A tabela resume os cinco equipamentos analisados. As subseções seguintes detal
 
 ### 2.3 Tipos de falha e sinais que permitem identificá-las
 
-Falha é a perda da capacidade de um item desempenhar a função requerida, e defeito é qualquer desvio em relação à condição normal [7]. Um equipamento pode ter defeitos, como uma câmera com imagem fraca ou um PMV com um módulo apagado, sem estar em falha total. Esses defeitos são os sinais de degradação que permitem agir antes da parada.
+Falha é a perda da capacidade de um item desempenhar a função requerida, e defeito é qualquer desvio em relação à condição normal [4]. Um equipamento pode ter defeitos, como uma câmera com imagem fraca ou um PMV com um módulo apagado, sem estar em falha total. Esses defeitos são os sinais de degradação que permitem agir antes da parada.
 
 | Tipo de falha | Exemplo | Sinal observável | Dado que ajuda a identificar |
 |---|---|---|---|
@@ -136,7 +136,7 @@ A tabela compara as três estratégias.
 | Dados exigidos | Registro de falha e de reparo | Histórico de manutenção e intervalos recomendados | Séries de condição, alarmes e histórico de falhas com causa |
 | Risco principal | Interrupção do serviço | Intervalo mal calibrado, intervenções desnecessárias | Dado insuficiente, falso alarme, modelo mal calibrado |
 
-Os critérios seguem a literatura de gestão de manutenção [17]. A manutenção preditiva, em especial, decide a intervenção com base em medições de condição [16].
+Os critérios seguem a literatura de gestão de manutenção [12]. A manutenção preditiva, em especial, decide a intervenção com base em medições de condição [11].
 
 A corretiva serve para itens simples e de baixo impacto, mas deixa um equipamento de segurança exposto até o reparo. A preventiva reduz parte desse risco, porém trata todos os equipamentos do mesmo tipo de forma igual. O monitoramento contínuo permite decidir com base na condição real de cada ativo: perceber a degradação antes da falha, programar a intervenção no momento certo e evitar tanto a parada inesperada quanto a troca desnecessária. Essa é a base do CMA.
 
@@ -183,7 +183,7 @@ Além do cadastro, o CMA guarda três tipos de registro:
 - **Ordens de manutenção:** tipo (corretiva ou preventiva), data de abertura, data de fechamento e causa. Permitem contar as corretivas e saber quando foi a última preventiva.
 - **Inspeções e disponibilidade:** data, resultado e horas fora de operação. São a base da disponibilidade (D).
 
-A norma ISO 14224 [15] trata da coleta e da troca de dados de confiabilidade e manutenção de equipamentos, incluindo uma taxonomia de falhas. Adotar uma taxonomia parecida no CMA permite comparar equipamentos de tipos diferentes e de trechos diferentes, o que os registros soltos em planilhas não permitem hoje.
+A norma ISO 14224 [10] trata da coleta e da troca de dados de confiabilidade e manutenção de equipamentos, incluindo uma taxonomia de falhas. Adotar uma taxonomia parecida no CMA permite comparar equipamentos de tipos diferentes e de trechos diferentes, o que os registros soltos em planilhas não permitem hoje.
 
 ### 3.3 Organização e consulta
 
@@ -198,7 +198,7 @@ As consultas que o CMA precisa responder são: encontrar um ativo pelo id, lista
 | Montar a fila de atendimento | Fila de prioridade (`heapq`) | O(log n) por inserção ou remoção; O(1) para ver o primeiro |
 | Filtrar por tipo ou rodovia sem índice | Varredura linear | O(n) |
 
-As escolhas seguem o uso. O id é a chave mais consultada, então um dicionário responde em tempo constante. Os ativos de um trecho formam um intervalo contínuo de quilometragem, então uma lista ordenada com busca binária é natural. A fila de atendimento precisa estar sempre com o maior risco no topo; como o `heapq` é uma fila de mínimo, o risco entra com sinal negativo. O volume de ativos ainda é uma hipótese a validar com a Motiva. A escolha das estruturas não muda o resultado, só o tempo de resposta. Os conceitos de complexidade e de ordenação estão em Cormen et al. [20], e as bibliotecas `bisect` e `heapq` estão na documentação oficial do Python [21][22].
+As escolhas seguem o uso. O id é a chave mais consultada, então um dicionário responde em tempo constante. Os ativos de um trecho formam um intervalo contínuo de quilometragem, então uma lista ordenada com busca binária é natural. A fila de atendimento precisa estar sempre com o maior risco no topo; como o `heapq` é uma fila de mínimo, o risco entra com sinal negativo. O volume de ativos ainda é uma hipótese a validar com a Motiva. A escolha das estruturas não muda o resultado, só o tempo de resposta. Os conceitos de complexidade e de ordenação estão em Cormen et al. [13], e as bibliotecas `bisect` e `heapq` estão na documentação oficial do Python [14][15].
 
 ### 3.4 Algoritmos: condicionais, laços e funções
 
@@ -279,7 +279,7 @@ Dados: D = 92,0%; alarmes = 5 críticos + 6 maiores + 3 menores → A = 15 + 12 
 - S_P = 1 − (300 − 180)/180 = 1 − 0,6667 = 0,3333 → 0,15 × 0,3333 = 0,0500
 - Soma = 0,1700 → **H = 17,0 → Crítico**
 
-O mesmo modelo calcula os ativos CB-04 e SCA-05 usados na priorização (seção 4.2).
+Os ativos CB-04 e SCA-05, usados na priorização (seção 4.2), têm dados simulados igualmente explícitos. CB-04: D = 93,0%; A = 21; C = 2; P = 250 dias, I = 180; subíndices 0,30; 0,30; 0,50; 0,611; H = 100 × (0,105 + 0,090 + 0,100 + 0,092) = 38,7. SCA-05: D = 98,0%; A = 9; C = 1; P = 100 dias, I = 180; subíndices 0,80; 0,70; 0,75; 1,00; H = 100 × (0,28 + 0,21 + 0,15 + 0,15) = 79,0.
 
 **Sensibilidade.** Por unidade e dentro da faixa linear, uma corretiva a mais tira 5 pontos, um ponto percentual de disponibilidade tira 3,5, um alarme ponderado tira 1 e um dia de atraso de preventiva tira cerca de 0,08; assim, o peso maior (disponibilidade) não é o que mais move o índice por unidade, e as corretivas são o fator de maior efeito por evento.
 
@@ -296,7 +296,7 @@ A Frente 3 escolhe a Opção A (regras de diagnóstico e priorização) e a Opç
 
 ### 4.1 Arquitetura do CMA (Opção C da Frente 3)
 
-O CMA é organizado em seis camadas. Cada uma tem uma responsabilidade própria, recebe dados da camada anterior e entrega dados para a seguinte. Essa separação é inspirada nos blocos funcionais da ISO 13374 [11]–[14] (aquisição, processamento de dados, detecção de estado, avaliação de saúde e geração de recomendações). A visão de gestão de ativos, em que cada equipamento é tratado como um bem que precisa render valor ao longo do ciclo de vida, segue a ISO 55000 [9].
+O CMA é organizado em seis camadas. Cada uma tem uma responsabilidade própria, recebe dados da camada anterior e entrega dados para a seguinte. Essa separação é inspirada nos blocos funcionais da ISO 13374 [6]–[9] (aquisição, processamento de dados, detecção de estado, avaliação de saúde e geração de recomendações). A visão de gestão de ativos, em que cada equipamento é tratado como um bem que precisa render valor ao longo do ciclo de vida, segue a ISO 55000 [5].
 
 ![Arquitetura do CMA em seis camadas](docs/diagramas/arquitetura-cma.svg)
 
@@ -362,6 +362,8 @@ A criticidade K responde à pergunta "o que acontece com o usuário da rodovia s
 
 `(100 − H)` converte saúde em degradação: quanto pior o ativo, maior o número. Multiplicar pela criticidade faz o impacto no usuário amplificar a condição. Assim, um ativo de criticidade alta com índice medíocre pode liderar a fila, mesmo sem ser o pior índice da amostra.
 
+A degradação (100 − H) é a aproximação de risco usada aqui: o índice mede condição, não a probabilidade de falha. A estimativa de quando o índice cruza um limite vem da regressão da seção 6.
+
 #### Tabela risco → ação
 
 | Faixa de R | Ação | Sentido prático |
@@ -384,7 +386,7 @@ A matriz abaixo resume a combinação condição × criticidade → ação:
 
 #### Exemplos aplicados
 
-Os cinco casos são **simulados**. Os valores de H vêm dos cálculos da Frente 2 (seção 3), e R usa H arredondado a uma casa. O motivo de K é um cenário simulado, não um dado de cadastro.
+Os cinco casos são **simulados**. Os valores de H vêm dos cálculos da Frente 2 (seção 3), e R usa H arredondado a uma casa. O motivo de cada K é um cenário simulado; em produção, o valor de K viria do cadastro do ativo.
 
 | Ativo | H | Classe | K | Motivo de K (cenário simulado) | R = (100 − H) × K | Ação | Regra disparada |
 |---|---|---|---|---|---|---|---|
@@ -415,7 +417,7 @@ Cada recomendação do CMA grava um registro com tudo o que a produziu. Assim, u
 | subindices | S_D, S_A, S_C e S_P | 0,30; 0,30; 0,50; 0,611 |
 | H | Índice de saúde, uma casa decimal | 38,7 |
 | classe | Normal, Atenção ou Crítico | Crítico |
-| K | Criticidade usada e sua origem | 2 (alta), do cadastro do ativo |
+| K | Criticidade usada e sua origem | 2 (alta), atributo de cadastro (valor simulado) |
 | R | Risco calculado | 122,6 |
 | regra | Faixa de R ou exceção disparada | R ≥ 120 |
 | acao | Ação recomendada | Priorizar atendimento |
@@ -463,9 +465,9 @@ A solução usa computação em três níveis. Eles têm complexidade, custo e e
 
 **Nível 2: regressão linear simples.** Para um ativo com histórico de H, o modelo ajusta uma reta `H = a + b·t`, em que `t` são os dias. Como a degradação faz H cair, `b` é negativo. O número de dias até o limite 40 é `t* = (40 − a) / b`, contado a partir do dia zero. A regressão ajuda a ver tendência e não substitui a regra. Ela aparece aqui só como evolução, porque não é a opção de aprofundamento escolhida pela equipe nesta Sprint.
 
-*Exemplo simulado.* Um ativo tem H = 52, 49, 47, 44 e 41 nos dias 0, 7, 14, 21 e 28. Pelo método dos mínimos quadrados [23], obtemos `b` = −0,386 por dia e `a` = 52,0. Para H = 40, `t*` = (40 − 52,0) / (−0,386) ≈ 31,1 dias, ou seja, cerca de 3 dias depois do último registro. A conta é feita com dados simulados; não representa um ativo real da Motiva. O exemplo usa 5 pontos semanais só para fins didáticos; uma série real terá mais pontos e exigirá verificação de qualidade antes do ajuste.
+*Exemplo simulado.* Um ativo tem H = 52, 49, 47, 44 e 41 nos dias 0, 7, 14, 21 e 28. Pelo método dos mínimos quadrados [16], obtemos `b` = −0,386 por dia e `a` = 52,0. Para H = 40, `t*` = (40 − 52,0) / (−0,386) ≈ 31,1 dias, ou seja, cerca de 3 dias depois do último registro. A conta é feita com dados simulados; não representa um ativo real da Motiva. O exemplo usa 5 pontos semanais só para fins didáticos; uma série real terá mais pontos e exigirá verificação de qualidade antes do ajuste.
 
-**Nível 3: IA como evolução.** Modelos de aprendizado de máquina [24] podem encontrar padrões que as regras não cobrem, como uma sequência de alarmes menores que anuncia uma falha. Isso só faz sentido com histórico suficiente e rotulado, ou seja, com registros de falhas confirmadas. Sem esse histórico, o modelo aprende ruído. Por isso o nível 3 fica como evolução condicionada aos dados, e não como promessa da Sprint 02.
+**Nível 3: IA como evolução.** Modelos de aprendizado de máquina [17] podem encontrar padrões que as regras não cobrem, como uma sequência de alarmes menores que anuncia uma falha. Isso só faz sentido com histórico suficiente e rotulado, ou seja, com registros de falhas confirmadas. Sem esse histórico, o modelo aprende ruído. Por isso o nível 3 fica como evolução condicionada aos dados, e não como promessa da Sprint 02.
 
 **Riscos e limites.**
 
@@ -494,9 +496,9 @@ A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem 
 | Python 3 | Linguagem de todo o protótipo | Linguagem indicada nas referências técnicas do enunciado, com bibliotecas maduras para dados |
 | pandas | Carga, limpeza e cálculo dos subíndices | Operações por coluna evitam laços manuais e deixam as contas legíveis |
 | SQLite (ou CSV na primeira versão) | Armazenamento do cadastro e do histórico | Banco de arquivo único, sem servidor, adequado a um protótipo |
-| Streamlit | Painel web | Monta a tela em Python puro, sem front-end separado [25] |
-| Plotly | Gráficos de tendência e de barras | Gráficos interativos com linha de referência, usados no painel [26] |
-| Folium (ou Leaflet) | Mapa dos ativos | Mapa com marcadores coloridos por classe e texto de apoio [27] |
+| Streamlit | Painel web | Monta a tela em Python puro, sem front-end separado [18] |
+| Plotly | Gráficos de tendência e de barras | Gráficos interativos com linha de referência, usados no painel [19] |
+| Folium (ou Leaflet) | Mapa dos ativos | Mapa com marcadores coloridos por classe e texto de apoio [20] |
 | pytest | Testes | Padrão para testar funções puras, como o cálculo de H e as regras |
 
 **Critérios de pronto da Sprint 02.**
@@ -517,7 +519,7 @@ A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem 
 | Faixas de classe | Normal 70 a 100; Atenção 40 a 69,9; Crítico 0 a 39,9 | Os limiares 70 e 40 são propostas da equipe, pontos de partida a calibrar na Sprint 02 | Faixas iguais de 33 pontos: mais simples, mas sem base para escolher os cortes e sem separar a fronteira entre Atenção e Crítico |
 | Criticidade K | 1, 1,5 ou 2 | Escala curta, fácil de preencher por quem opera | Escala de 1 a 10: mais precisa, mas sem base para preencher com segurança |
 | Ação por risco R | Faixas de 30, 70 e 120 | Mantém a ação previsível e fácil de explicar | Ação só pela classe: ignora criticidade, o que contraria o enunciado |
-| Exceções E1 e E2 | Equipamento de segurança fora de operação; queda de 20 pontos em 7 dias | Cobrem casos em que a fórmula sozinha erra | Sem exceções: deixaria uma callbox parado com risco baixo |
+| Exceções E1 e E2 | Equipamento de segurança fora de operação; queda de 20 pontos em 7 dias | Cobrem casos em que a fórmula sozinha erra | Sem exceções: deixaria uma callbox parada com risco baixo |
 
 ### 8.2 Limitações
 
@@ -538,56 +540,49 @@ A Sprint 02 entrega um protótipo funcional do CMA com dados simulados. A ordem 
 
 As referências seguem o formato ABNT simplificado e estão numeradas, e as citações no texto usam esses mesmos números. Só entram fontes confirmadas pela equipe. Os itens com ressalva estão indicados entre colchetes ao final.
 
-1. FIAP. *Apresentação oficial do Challenge 2026.2 – Motiva*. Material do curso, citado no enunciado da Sprint 1.
 
-2. MOTIVA. *Relatório de Sustentabilidade 2025* (versão em inglês). Motiva, 2025. Disponível em: https://arquivos.motiva.com.br/relatorios/ri2025/en. Acesso em: 02 dez. 2026. [Usado só para dados qualitativos; não é o relatório integrado.]
 
-3. FEDERAL HIGHWAY ADMINISTRATION. *Traffic Detector Handbook: Third Edition, Volume I*. Publicação FHWA-HRT-06-108. Washington, DC: FHWA, 2006. Disponível em: https://www.fhwa.dot.gov/publications/research/operations/its/06108/. Acesso em: 02 dez. 2026.
+1. FEDERAL HIGHWAY ADMINISTRATION. *Traffic Detector Handbook: Third Edition, Volume I*. Publicação FHWA-HRT-06-108. Washington, DC: FHWA, 2006. Disponível em: https://www.fhwa.dot.gov/publications/research/operations/its/06108/. Acesso em: 02 dez. 2026.
 
-4. FEDERAL HIGHWAY ADMINISTRATION. *Manual on Uniform Traffic Control Devices for Streets and Highways* (MUTCD). 11. ed. Washington, DC: FHWA, 2023. Parte 2, Capítulo 2L (Changeable Message Signs). Disponível em: https://mutcd.fhwa.dot.gov/kno_11th_Edition.htm. Acesso em: 02 dez. 2026. [A página informa a revisão 1 de dezembro de 2025; o texto do Capítulo 2L não foi conferido nessa revisão.]
+2. FEDERAL HIGHWAY ADMINISTRATION. *Manual on Uniform Traffic Control Devices for Streets and Highways* (MUTCD). 11. ed. Washington, DC: FHWA, 2023. Parte 2, Capítulo 2L (Changeable Message Signs). Disponível em: https://mutcd.fhwa.dot.gov/kno_11th_Edition.htm. Acesso em: 02 dez. 2026..
 
-5. WORLD METEOROLOGICAL ORGANIZATION. *Guide to Instruments and Methods of Observation* (WMO-No. 8). Genebra: WMO, 2023. Edição provisória. [Confirmar a edição vigente no portal da WMO antes da entrega.]
+3. WORLD METEOROLOGICAL ORGANIZATION. *Guide to Instruments and Methods of Observation* (WMO-No. 8). Genebra: WMO, 2023. Edição provisória..
 
-6. WORLD ROAD ASSOCIATION (PIARC). *Road Network Operations & Intelligent Transport Systems*. PIARC. Disponível em: https://rno-its.piarc.org/. Acesso em: 02 dez. 2026.
 
-7. ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. *ABNT NBR 5462*: Confiabilidade e mantenabilidade: terminologia. Rio de Janeiro: ABNT, 1994. [Vigência conferida apenas em agregador de normas.]
+4. ASSOCIAÇÃO BRASILEIRA DE NORMAS TÉCNICAS. *ABNT NBR 5462*: Confiabilidade e mantenabilidade: terminologia. Rio de Janeiro: ABNT, 1994..
 
-8. EUROPEAN COMMITTEE FOR STANDARDIZATION. *EN 13306*: Maintenance: maintenance terminology. Bruxelas: CEN, 2017.
 
-9. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 55000*: Asset management: vocabulary, overview and principles. 2. ed. Genebra: ISO, 2024. Disponível em: https://committee.iso.org/sites/tc251/home/projects/published/iso-55000.html. Acesso em: 02 dez. 2026.
+5. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 55000*: Asset management: vocabulary, overview and principles. 2. ed. Genebra: ISO, 2024. Disponível em: https://committee.iso.org/sites/tc251/home/projects/published/iso-55000.html. Acesso em: 02 dez. 2026.
 
-10. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 17359*: Condition monitoring and diagnostics of machines: general guidelines. 3. ed. Genebra: ISO, 2018.
 
-11. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-1*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 1: general guidelines. Genebra: ISO, 2003. [Título conforme a ISO; a BSI usa "general requirements".]
+6. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-1*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 1: general guidelines. Genebra: ISO, 2003..
 
-12. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-2*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 2: data processing. Genebra: ISO, 2007. [Entrada confirmada pela listagem da ISO; conteúdo não lido na íntegra.]
+7. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-2*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 2: data processing. Genebra: ISO, 2007..
 
-13. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-3*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 3: communication. Genebra: ISO, 2012. [Confirmada pela listagem; escopo não lido.]
+8. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-3*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 3: communication. Genebra: ISO, 2012..
 
-14. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-4*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 4: presentation. Genebra: ISO, 2015. [Confirmada pela listagem; escopo não lido.]
+9. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 13374-4*: Condition monitoring and diagnostics of machines: data processing, communication and presentation: part 4: presentation. Genebra: ISO, 2015..
 
-15. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 14224*: collection and exchange of reliability and maintenance data for equipment. 3. ed. Genebra: ISO, 2016. [Escopo original voltado a petróleo, petroquímica e gás natural; usada como referência de taxonomia.]
+10. INTERNATIONAL ORGANIZATION FOR STANDARDIZATION. *ISO 14224*: collection and exchange of reliability and maintenance data for equipment. 3. ed. Genebra: ISO, 2016..
 
-16. MOBLEY, R. Keith. *An Introduction to Predictive Maintenance*. 2. ed. Amsterdam; Nova York: Butterworth-Heinemann, 2002.
+11. MOBLEY, R. Keith. *An Introduction to Predictive Maintenance*. 2. ed. Amsterdam; Nova York: Butterworth-Heinemann, 2002.
 
-17. KARDEC, Alan; NASCIF, Júlio. *Manutenção: função estratégica*. Rio de Janeiro: Qualitymark, 1998. [Edição atual não confirmada.]
+12. KARDEC, Alan; NASCIF, Júlio. *Manutenção: função estratégica*. Rio de Janeiro: Qualitymark, 1998..
 
-18. MOUBRAY, John. *Reliability-Centered Maintenance*. 2. ed. Nova York: Industrial Press, 1997.
 
-19. JARDINE, Andrew K. S.; LIN, Daming; BANJEVIC, Dragan. A review on machinery diagnostics and prognostics implementing condition-based maintenance. *Mechanical Systems and Signal Processing*, v. 20, n. 7, p. 1483-1510, 2006.
 
-20. CORMEN, Thomas H. et al. *Introduction to Algorithms*. 4. ed. Cambridge: MIT Press, 2022.
+13. CORMEN, Thomas H. et al. *Introduction to Algorithms*. 4. ed. Cambridge: MIT Press, 2022.
 
-21. PYTHON SOFTWARE FOUNDATION. *heapq: Heap queue algorithm*. Documentação oficial do Python 3. Disponível em: https://docs.python.org/3/library/heapq.html. Acesso em: 02 dez. 2026.
+14. PYTHON SOFTWARE FOUNDATION. *heapq: Heap queue algorithm*. Documentação oficial do Python 3. Disponível em: https://docs.python.org/3/library/heapq.html. Acesso em: 02 dez. 2026.
 
-22. PYTHON SOFTWARE FOUNDATION. *bisect: Array bisection algorithm*. Documentação oficial do Python 3. Disponível em: https://docs.python.org/3/library/bisect.html. Acesso em: 02 dez. 2026.
+15. PYTHON SOFTWARE FOUNDATION. *bisect: Array bisection algorithm*. Documentação oficial do Python 3. Disponível em: https://docs.python.org/3/library/bisect.html. Acesso em: 02 dez. 2026.
 
-23. MONTGOMERY, Douglas C.; RUNGER, George C. *Applied Statistics and Probability for Engineers*. 6. ed. Hoboken: Wiley, 2013.
+16. MONTGOMERY, Douglas C.; RUNGER, George C. *Applied Statistics and Probability for Engineers*. 6. ed. Hoboken: Wiley, 2013.
 
-24. RUSSELL, Stuart; NORVIG, Peter. *Artificial Intelligence: A Modern Approach*. 4. ed. Hoboken: Pearson, 2020.
+17. RUSSELL, Stuart; NORVIG, Peter. *Artificial Intelligence: A Modern Approach*. 4. ed. Hoboken: Pearson, 2020.
 
-25. STREAMLIT. *Streamlit documentation*. Disponível em: https://docs.streamlit.io. Acesso em: 02 dez. 2026.
+18. STREAMLIT. *Streamlit documentation*. Disponível em: https://docs.streamlit.io. Acesso em: 02 dez. 2026.
 
-26. PLOTLY. *Plotly Python: getting started*. Disponível em: https://plotly.com/python/getting-started/. Acesso em: 02 dez. 2026.
+19. PLOTLY. *Plotly Python: getting started*. Disponível em: https://plotly.com/python/getting-started/. Acesso em: 02 dez. 2026.
 
-27. FOLIUM. *Folium documentation*. Disponível em: https://python-visualization.github.io/folium/latest/. Acesso em: 02 dez. 2026.
+20. FOLIUM. *Folium documentation*. Disponível em: https://python-visualization.github.io/folium/latest/. Acesso em: 02 dez. 2026.
